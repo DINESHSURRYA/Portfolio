@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Village of Zeros and Ones | Binary Substrings</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@400;600&display=swap');
+
+        :root {
+            --blue-creature: #4cc9f0;
+            --red-creature: #f72585;
+            --bg-pastel: #f0faff;
+            --card-white: rgba(255, 255, 255, 0.9);
+            --text-main: #2b2d42;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--bg-pastel);
+            color: var(--text-main);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Fredoka One', cursive;
+        }
+
+        /* Hero Section */
+        #hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, #ffffff 0%, #d0f0ff 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .floating-creature {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: float 6s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-100px) rotate(20deg); }
+        }
+
+        .hero-title {
+            font-size: 4rem;
+            color: var(--text-main);
+            text-shadow: 3px 3px 0px #fff;
+            z-index: 10;
+            text-align: center;
+        }
+
+        .hero-subtitle {
+            font-size: 1.8rem;
+            color: #555;
+            margin-bottom: 2rem;
+            z-index: 10;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            font-family: 'Fredoka One', cursive;
+            background: var(--blue-creature);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 8px 0px #3aaed0;
+            z-index: 10;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 11px 0px #3aaed0;
+        }
+
+        .btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0px #3aaed0;
+        }
+
+        /* Story Section */
+        section {
+            padding: 80px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--card-white);
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+            width: 100%;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .creature-line {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .creature {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            font-size: 1.2rem;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .c-0 { background: var(--blue-creature); box-shadow: 0 5px 0 #3aaed0; }
+        .c-1 { background: var(--red-creature); box-shadow: 0 5px 0 #d61c71; }
+
+        .c-0::after, .c-1::after {
+            content: '• •';
+            position: absolute;
+            top: 10px;
+            color: rgba(255,255,255,0.7);
+            font-size: 1.5rem;
+        }
+
+        .narration {
+            font-size: 1.4rem;
+            background: #fff;
+            padding: 20px;
+            border-radius: 20px;
+            border: 3px solid #eee;
+            margin-top: 20px;
+            position: relative;
+            text-align: center;
+        }
+
+        /* Group Visualization */
+        .group-bubble {
+            background: #fff;
+            border: 4px dashed #ccc;
+            padding: 10px;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .size-tag {
+            background: #eee;
+            padding: 5px 15px;
+            border-radius: 15px;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        /* Animation Classes */
+        .valid { border: 4px solid #4ade80 !important; background: #f0fdf4; }
+        .invalid { border: 4px solid #f87171 !important; background: #fef2f2; }
+        .pulse { animation: pulse 1s infinite; }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* Java Code Style */
+        .code-display {
+            background: #282c34;
+            color: #abb2bf;
+            padding: 25px;
+            border-radius: 20px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            line-height: 1.6;
+        }
+
+        .code-block {
+            cursor: pointer;
+            transition: background 0.2s;
+            display: block;
+            border-radius: 5px;
+            padding: 2px 5px;
+        }
+
+        .code-block:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .highlight-code {
+            background: rgba(76, 201, 240, 0.3) !important;
+        }
+
+        /* Interactive Playground */
+        .playground-input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 15px;
+            border: 3px solid var(--blue-creature);
+            font-size: 1.2rem;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        /* Comparison Chart */
+        .chart-container {
+            display: flex;
+            align-items: flex-end;
+            gap: 50px;
+            height: 200px;
+            margin-top: 30px;
+        }
+        .bar {
+            width: 100px;
+            background: var(--blue-creature);
+            transition: height 1s;
+            position: relative;
+            border-radius: 10px 10px 0 0;
+        }
+        .bar-label {
+            position: absolute;
+            top: -30px;
+            width: 100%;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        footer {
+            padding: 50px;
+            text-align: center;
+            background: #fff;
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="hero">
+        <h1 class="hero-title">The Village of <br> Zeros and Ones</h1>
+        <p class="hero-subtitle">Counting Binary Substrings with Magic!</p>
+        <button class="btn" onclick="document.getElementById('intro').scrollIntoView()">Start the Story ✨</button>
+        <div id="hero-bg"></div>
+    </div>
+
+    <section id="intro">
+        <div class="card">
+            <h2>The Story of Two Teams</h2>
+            <div class="creature-line" id="intro-line">
+                </div>
+            <div class="narration">
+                "In this village, the <b>Blue Zeros</b> and <b>Red Ones</b> live in a long line. They love forming balanced groups, but they must stand right next to their own kind first!"
+            </div>
+        </div>
+    </section>
+
+    <section id="rules">
+        <div class="card">
+            <h2>What is a Balanced Group?</h2>
+            <p>Friends must be grouped together, and the number of Blues must equal the number of Reds!</p>
+            <div style="display: flex; gap: 20px; justify-content: center; margin-top: 20px; flex-wrap: wrap;">
+                <div class="group-bubble valid">
+                    <div class="creature-line">
+                        <div class="creature c-0">0</div><div class="creature c-0">0</div>
+                        <div class="creature c-1">1</div><div class="creature c-1">1</div>
+                    </div>
+                    <span class="size-tag">✅ Balanced! (2 Blues, 2 Reds)</span>
+                </div>
+                <div class="group-bubble invalid">
+                    <div class="creature-line">
+                        <div class="creature c-0">0</div><div class="creature c-1">1</div>
+                        <div class="creature c-0">0</div>
+                    </div>
+                    <span class="size-tag">❌ Not Grouped!</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="logic">
+        <div class="card">
+            <h2>The "Meeting Point" Magic</h2>
+            <p>Instead of checking every single spot, we just count the sizes of each team standing together.</p>
+            <div class="creature-line" id="group-sizes-viz">
+                </div>
+            <div class="narration" id="magic-explanation">
+                "When a team of 3 Blues meets a team of 2 Reds, they can form <b>2 pairs</b>. We always take the smaller number!"
+            </div>
+        </div>
+    </section>
+
+    <section id="simulation">
+        <div class="card">
+            <h2>Algorithm Walkthrough</h2>
+            <div id="sim-display" class="creature-line"></div>
+            <div style="display: flex; justify-content: space-around; margin: 20px 0;">
+                <div class="size-tag">Previous Group: <span id="prev-val">0</span></div>
+                <div class="size-tag" style="background: var(--blue-creature); color: white;">Current Group: <span id="curr-val">1</span></div>
+                <div class="size-tag" style="background: #4ade80; color: white;">Total Pairs: <span id="ans-val">0</span></div>
+            </div>
+            <button class="btn" onclick="startSimulation()" id="sim-btn" style="font-size: 1rem; padding: 10px 20px;">Run Simulation ▶</button>
+        </div>
+    </section>
+
+    <section id="code">
+        <div class="card">
+            <h2>The Wizard's Scroll (Java Code)</h2>
+            <div class="code-display">
+                <span class="code-block" data-part="init">int ans = 0, prev = 0, curr = 1;</span><br>
+                <span class="code-block" data-part="loop">for (int i = 1; i < s.length(); i++) {</span><br>
+                &nbsp;&nbsp;<span class="code-block" data-part="change">if (s.charAt(i - 1) != s.charAt(i)) {</span><br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<span class="code-block" data-part="change">ans += Math.min(prev, curr);</span><br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<span class="code-block" data-part="change">prev = curr; curr = 1;</span><br>
+                &nbsp;&nbsp;<span class="code-block" data-part="change">}</span><br>
+                &nbsp;&nbsp;<span class="code-block" data-part="same">else { curr++; }</span><br>
+                <span class="code-block" data-part="loop">}</span><br>
+                <span class="code-block" data-part="final">return ans + Math.min(prev, curr);</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="complexity">
+        <div class="card">
+            <h2>Speed Comparison</h2>
+            <div class="chart-container">
+                <div class="bar" id="bar-brute" style="height: 180px; background: #ff4d4d;">
+                    <div class="bar-label">Brute Force O(N²) <br> 💥 BOOM!</div>
+                </div>
+                <div class="bar" id="bar-smart" style="height: 20px; background: #4ade80;">
+                    <div class="bar-label">Smart Walk O(N) <br> 🚶 Easy Peasy</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="playground">
+        <div class="card">
+            <h2>Create Your Own Village!</h2>
+            <input type="text" id="p-input" class="playground-input" value="00110" maxlength="15">
+            <button class="btn" onclick="visualizePlayground()" style="width: 100%;">Visualize Custom Village</button>
+            <div id="p-output" class="creature-line" style="margin-top: 30px;"></div>
+            <div id="p-result" class="narration" style="display:none;"></div>
+        </div>
+    </section>
+
+    <footer>
+        "Remember, even Zeros and Ones can be great friends!" - The Village Storyteller
+    </footer>
+
+    <script>
+        // --- 0. Setup ---
+        const sleep = ms => new Promise(res => setTimeout(res, ms));
+
+        // Generate Hero Background
+        const heroBg = document.getElementById('hero-bg');
+        for(let i=0; i<15; i++) {
+            const div = document.createElement('div');
+            div.className = 'floating-creature';
+            div.style.left = Math.random() * 100 + 'vw';
+            div.style.top = Math.random() * 100 + 'vh';
+            div.style.backgroundColor = i % 2 === 0 ? '#4cc9f0' : '#f72585';
+            div.style.animationDelay = (Math.random() * 5) + 's';
+            heroBg.appendChild(div);
+        }
+
+        // --- 1. Intro Line ---
+        const introLine = document.getElementById('intro-line');
+        const sampleStr = "001100";
+        [...sampleStr].forEach(c => {
+            const div = document.createElement('div');
+            div.className = `creature c-${c}`;
+            div.innerText = c;
+            introLine.appendChild(div);
+        });
+
+        // --- 2. Magic Rule Line ---
+        const groupLine = document.getElementById('group-sizes-viz');
+        const groupData = [ {c:0, s:2}, {c:1, s:2}, {c:0, s:2} ];
+        groupData.forEach(g => {
+            const container = document.createElement('div');
+            container.className = 'group-bubble';
+            const inner = document.createElement('div');
+            inner.className = 'creature-line';
+            for(let i=0; i<g.s; i++) {
+                const c = document.createElement('div');
+                c.className = `creature c-${g.c}`;
+                c.innerText = g.c;
+                inner.appendChild(c);
+            }
+            container.appendChild(inner);
+            const tag = document.createElement('span');
+            tag.className = 'size-tag';
+            tag.innerText = `Size: ${g.s}`;
+            container.appendChild(tag);
+            groupLine.appendChild(container);
+        });
+
+        // --- 3. Simulation Logic ---
+        async function startSimulation() {
+            const s = "001101";
+            const display = document.getElementById('sim-display');
+            const prevEl = document.getElementById('prev-val');
+            const currEl = document.getElementById('curr-val');
+            const ansEl = document.getElementById('ans-val');
+            const btn = document.getElementById('sim-btn');
+
+            btn.disabled = true;
+            display.innerHTML = '';
+            let ans = 0, prev = 0, curr = 1;
+            prevEl.innerText = '0';
+            currEl.innerText = '1';
+            ansEl.innerText = '0';
+
+            // Create initial creatures
+            const creatures = [...s].map((char, i) => {
+                const div = document.createElement('div');
+                div.className = `creature c-${char}`;
+                div.innerText = char;
+                display.appendChild(div);
+                return div;
+            });
+
+            creatures[0].classList.add('pulse');
+
+            for (let i = 1; i < s.length; i++) {
+                await sleep(1000);
+                creatures.forEach(c => c.classList.remove('pulse'));
+                creatures[i].classList.add('pulse');
+
+                if (s[i-1] !== s[i]) {
+                    highlightCodePart('change');
+                    ans += Math.min(prev, curr);
+                    prev = curr;
+                    curr = 1;
+                    ansEl.innerText = ans;
+                    prevEl.innerText = prev;
+                    currEl.innerText = curr;
+                    ansEl.parentElement.classList.add('pulse');
+                    setTimeout(() => ansEl.parentElement.classList.remove('pulse'), 500);
+                } else {
+                    highlightCodePart('same');
+                    curr++;
+                    currEl.innerText = curr;
+                }
+            }
+            
+            await sleep(1000);
+            highlightCodePart('final');
+            ans += Math.min(prev, curr);
+            ansEl.innerText = ans;
+            btn.disabled = false;
+        }
+
+        function highlightCodePart(part) {
+            document.querySelectorAll('.code-block').forEach(el => {
+                el.classList.remove('highlight-code');
+                if(el.dataset.part === part) el.classList.add('highlight-code');
+            });
+        }
+
+        // --- 4. Playground ---
+        function visualizePlayground() {
+            const input = document.getElementById('p-input').value.replace(/[^01]/g, '');
+            const output = document.getElementById('p-output');
+            const res = document.getElementById('p-result');
+            
+            if(!input) return;
+            output.innerHTML = '';
+            
+            // Logic to calculate
+            let groups = [];
+            if(input.length > 0) {
+                let count = 1;
+                for(let i=1; i<input.length; i++) {
+                    if(input[i] !== input[i-1]) {
+                        groups.push({c: input[i-1], s: count});
+                        count = 1;
+                    } else count++;
+                }
+                groups.push({c: input[input.length-1], s: count});
+            }
+
+            let total = 0;
+            for(let i=1; i<groups.length; i++) {
+                total += Math.min(groups[i-1].s, groups[i].s);
+            }
+
+            // Visuals
+            groups.forEach(g => {
+                const container = document.createElement('div');
+                container.className = 'group-bubble';
+                const inner = document.createElement('div');
+                inner.className = 'creature-line';
+                for(let i=0; i<g.s; i++) {
+                    const c = document.createElement('div');
+                    c.className = `creature c-${g.c}`;
+                    c.innerText = g.c;
+                    inner.appendChild(c);
+                }
+                container.appendChild(inner);
+                output.appendChild(container);
+            });
+
+            res.style.display = 'block';
+            res.innerHTML = `This village has <b>${total}</b> balanced friend groups! <br> (Group sizes: [${groups.map(g=>g.s).join(', ')}])`;
+        }
+
+        // Scroll animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, {threshold: 0.1});
+
+        document.querySelectorAll('.card').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(50px)';
+            card.style.transition = 'all 0.6s ease-out';
+            observer.observe(card);
+        });
+
+    </script>
+</body>
+</html>
