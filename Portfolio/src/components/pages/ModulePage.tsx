@@ -1,7 +1,8 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate, useParams } from 'react-router-dom';
-import { bentoTiles, projectsData, skillsData, timelineData, achievementsData } from '../../data/portfolioData';
-import { Github, Mail, Linkedin, Twitter, ExternalLink, Calendar, MapPin, Award } from 'lucide-react';
+import { bentoTiles, projectsData, skillsData, timelineData, achievementsData, videoLibrary } from '../../data/portfolioData';
+import { Github, Mail, Linkedin, Twitter, ExternalLink, Calendar, MapPin, Award, Code } from 'lucide-react';
 
 const accents: Record<string, string> = {
     profile: 'rgba(112, 214, 255, 0.4)',    // Cyan
@@ -10,6 +11,90 @@ const accents: Record<string, string> = {
     experience: 'rgba(34, 197, 94, 0.4)',  // Green
     contact: 'rgba(234, 179, 8, 0.4)',     // Yellow
     achievements: 'rgba(59, 130, 246, 0.4)',// Blue
+};
+
+interface ProjectCardProps {
+    project: any;
+    index: number;
+}
+
+const ProjectCard = ({ project, index }: ProjectCardProps) => {
+    const [isHovered, setIsHovered] = useState(false);
+    // Assign a video from library loop
+    const videoUrl = videoLibrary[index % videoLibrary.length];
+
+    return (
+        <motion.div
+            className="relative aspect-square w-full rounded-[40px] overflow-hidden group cursor-none"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: index * 0.1, duration: 0.8 }}
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+            whileHover={{ scale: 1.05, zIndex: 50 }}
+            style={{
+                boxShadow: isHovered 
+                    ? `0 0 80px rgba(112, 214, 255, 0.3), inset 0 0 100px rgba(0,0,0,0.8)` 
+                    : `0 20px 40px rgba(0,0,0,0.6)`,
+                border: '1px solid rgba(255,255,255,0.08)'
+            }}
+        >
+            {/* Dark Glass Base */}
+            <div className="absolute inset-0 bg-[#030712]/90 backdrop-blur-3xl z-0" />
+            
+            {/* Video Preview layer */}
+            <div className="absolute inset-0 z-[1] overflow-hidden opacity-30 group-hover:opacity-60 transition-opacity">
+                {isHovered ? (
+                    <video 
+                        src={videoUrl} 
+                        autoPlay 
+                        muted 
+                        loop 
+                        playsInline
+                        className="w-full h-full object-cover scale-110 group-hover:scale-100 transition-transform duration-1000"
+                    />
+                ) : (
+                    <img src={project.image} alt={project.title} className="w-full h-full object-cover grayscale opacity-40" />
+                )}
+            </div>
+
+            {/* Neon Glowing Edge Gradient Border (Active on Hover) */}
+            <div className="absolute inset-0 rounded-[40px] border-2 border-white/5 group-hover:border-cyan-500/40 transition-all pointer-events-none z-10" />
+            
+            {/* Content Overlay */}
+            <div className="absolute inset-x-0 bottom-0 p-10 z-[10] bg-gradient-to-t from-black via-black/80 to-transparent">
+                <motion.div
+                    animate={{ y: isHovered ? 0 : 20 }}
+                    transition={{ type: "spring", damping: 15 }}
+                >
+                    <div className="flex items-center gap-3 mb-4">
+                        <div className="px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-[10px] uppercase font-black tracking-[3px] text-cyan-400">
+                           {project.tag.split(' ')[0]} 
+                        </div>
+                    </div>
+                    <h3 className="text-4xl font-black text-white tracking-tighter mb-4 leading-none">{project.title}</h3>
+                    <p className={`text-white/40 text-sm leading-relaxed mb-8 transition-all duration-500 ${isHovered ? 'opacity-100' : 'opacity-0 h-0 pointer-events-none'}`}>
+                        {project.desc}
+                    </p>
+                    
+                    <div className={`flex gap-6 transition-all duration-300 ${isHovered ? 'opacity-100' : 'opacity-40'}`}>
+                        <div className="flex items-center gap-2 text-[10px] font-bold text-white/60">
+                            <Code size={14} className="text-purple-400" />
+                            {project.tech[0]} + {project.tech.length - 1}
+                        </div>
+                        <div className="flex items-center gap-4 ml-auto">
+                            <a href={project.githubUrl} target="_blank" className="hover:text-cyan-400 transition-colors"><Github size={20} /></a>
+                            {project.liveUrl && <a href={project.liveUrl} target="_blank" className="hover:text-cyan-400 transition-colors"><ExternalLink size={20} /></a>}
+                        </div>
+                    </div>
+                </motion.div>
+            </div>
+
+            {/* Bloom Bloom Effect */}
+            <div className="absolute -inset-[50%] bg-white/5 blur-[120px] rounded-full opacity-0 pointer-events-none group-hover:opacity-20 transition-opacity" />
+        </motion.div>
+    );
 };
 
 export function ModulePage() {
@@ -25,27 +110,9 @@ export function ModulePage() {
         switch (tile.key) {
             case 'projects':
                 return (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8 pb-10">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12 pb-32 max-w-6xl mx-auto w-full px-4">
                         {Object.values(projectsData).map((project, i) => (
-                            <motion.div
-                                key={project.id}
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: i * 0.1 }}
-                                className="group relative bg-white/5 border border-white/10 rounded-2xl p-5 hover:border-purple-500/50 transition-all overflow-hidden"
-                            >
-                                <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-transparent via-purple-500/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                                <h3 className="text-xl font-bold mb-1">{project.title}</h3>
-                                <p className="text-white/40 text-xs uppercase tracking-widest mb-3 font-bold">{project.tag}</p>
-                                <p className="text-white/60 text-sm mb-4 line-clamp-2">{project.desc}</p>
-                                <div className="flex flex-wrap gap-2 mb-4">
-                                    {project.tech.map(t => <span key={t} className="text-[10px] bg-white/5 px-2 py-0.5 rounded border border-white/10 text-white/80">{t}</span>)}
-                                </div>
-                                <div className="flex gap-4">
-                                    <a href={project.githubUrl} target="_blank" className="text-white/40 hover:text-white transition-colors"><Github size={16} /></a>
-                                    {project.liveUrl && <a href={project.liveUrl} target="_blank" className="text-white/40 hover:text-white transition-colors"><ExternalLink size={16} /></a>}
-                                </div>
-                            </motion.div>
+                            <ProjectCard key={project.id} project={project} index={i} />
                         ))}
                     </div>
                 );
@@ -149,23 +216,23 @@ export function ModulePage() {
 
     return (
         <motion.div
-            className="min-h-screen w-screen bg-[#020617] flex items-start justify-center p-10 pt-24 relative overflow-x-hidden overflow-y-auto custom-scrollbar"
+            className="min-h-screen w-full bg-[#020617] flex flex-col items-center justify-start p-10 pt-24 relative"
             initial={{ opacity: 0, x: 100 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -100 }}
             transition={{ type: "spring", damping: 25, stiffness: 120 }}
         >
-            <div className="fixed top-10 left-10 z-[100]">
+            <div className="fixed top-14 left-14 z-[100]">
                 <button
-                    className="group flex items-center gap-3 text-white/40 hover:text-white transition-all uppercase tracking-[3px] text-xs font-black px-6 py-3 border border-white/5 rounded-full bg-white/5 backdrop-blur-md"
+                    className="group flex items-center gap-3 text-white/40 hover:text-white transition-all uppercase tracking-[4px] text-xs font-black px-8 py-4 border border-white/10 rounded-full bg-white/5 backdrop-blur-md hover:bg-white/10 hover:border-white/20"
                     onClick={() => navigate('/hub')}
                 >
-                    <span className="group-hover:-translate-x-1 transition-transform">←</span> Return to Hub
+                    <span className="group-hover:-translate-x-1 transition-transform">←</span> Hub
                 </button>
             </div>
 
             <motion.div
-                className="max-w-[1000px] w-full p-12 rounded-[50px] border border-white/10 bg-white/5 backdrop-blur-[40px] relative z-10 mb-20"
+                className="max-w-[1200px] w-full p-12 rounded-[50px] border border-white/10 bg-white/5 backdrop-blur-[40px] relative z-10 mb-20"
                 style={{ boxShadow: `0 0 120px ${accent.replace('0.4', '0.08')}` }}
             >
                 <div
@@ -175,17 +242,24 @@ export function ModulePage() {
                     <motion.div className="h-full bg-white/40" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1, ease: "easeOut" }} style={{ originX: 0, background: accent }} />
                 </div>
 
-                <div className="text-center pt-10">
-                    <motion.h2 className="text-white/20 tracking-[6px] uppercase font-black text-xs mb-4" initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
+                <div className="text-center pt-10 mb-10">
+                    <motion.h2 className="text-white/20 tracking-[8px] uppercase font-black text-xs mb-4" initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
                         {tile.badge}
                     </motion.h2>
-                    <motion.h1 className="text-5xl md:text-7xl font-black mb-2 tracking-tighter" initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1 }} style={{ textShadow: `0 0 40px ${accent.replace('0.4', '0.2')}` }}>
+                    <motion.h1 className="text-6xl md:text-8xl font-black mb-6 tracking-tighter" initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1 }} style={{ textShadow: `0 0 40px ${accent.replace('0.4', '0.2')}` }}>
                         {tile.title}
                     </motion.h1>
+                    <p className="text-white/40 max-w-2xl mx-auto text-lg leading-relaxed">{tile.desc}</p>
                 </div>
 
                 {renderContent()}
             </motion.div>
+
+            {/* Global Particle Background Effect (Optional based on requirement 7) */}
+            <div className="fixed inset-0 pointer-events-none z-0 opacity-20">
+                <div className="absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-cyan-500/20 to-transparent blur-3xl" />
+                <div className="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-purple-500/20 to-transparent blur-3xl" />
+            </div>
 
             {/* Background Glow */}
             <div className="fixed -bottom-[30%] -right-[15%] w-[800px] h-[800px] rounded-full blur-[180px] opacity-10 pointer-events-none" style={{ background: accent }} />

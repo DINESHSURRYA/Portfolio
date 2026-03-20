@@ -10,6 +10,7 @@ import { AudioToggle } from './components/ui/AudioToggle';
 import { GuidanceBar } from './components/ui/GuidanceBar';
 import { useCursor } from './hooks/useCursor';
 import { useEffect } from 'react';
+import { KiteIndicator } from './components/ui/KiteIndicator';
 
 function App() {
   const location = useLocation();
@@ -23,7 +24,10 @@ function App() {
   const isModule = location.pathname.startsWith('/module');
 
   return (
-    <div className="relative w-screen h-screen bg-[#020617] overflow-hidden">
+    <div className="relative w-screen min-h-screen bg-[#020617] overflow-x-hidden">
+      {/* Global Interactive Navigator */}
+      <KiteIndicator />
+
       {/* Global Canvas Layers */}
       <SnowCanvas />
       

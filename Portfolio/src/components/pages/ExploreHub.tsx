@@ -16,7 +16,7 @@ export function ExploreHub() {
 
     return (
         <motion.div
-            className="min-h-screen w-screen bg-[#020617] p-10 flex flex-col items-center justify-center relative overflow-hidden"
+            className="min-h-screen w-full flex flex-col items-center justify-start py-32 px-10 relative"
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 1.1 }}

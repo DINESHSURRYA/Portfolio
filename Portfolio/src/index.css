@@ -10,16 +10,30 @@
     box-sizing: border-box;
 }
 
-html,
-body {
+html, body {
+    margin: 0;
+    padding: 0;
     width: 100%;
-    height: 100%;
-    overflow: hidden;
+    min-height: 100%;
     background: #020617;
-    /* Deeper midnight blue */
-    color: #fff;
-    font-family: 'Inter', sans-serif;
-    cursor: none;
+    color: white;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+    /* Hide default scrollbar */
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+body::-webkit-scrollbar {
+    display: none;
+}
+
+/* Kite Tail Animation */
+@keyframes animate-kite-tail {
+    0% { transform: translateX(-50%) rotate(-8deg); height: 14px; }
+    50% { transform: translateX(-50%) rotate(8deg); height: 10px; }
+    100% { transform: translateX(-50%) rotate(-8deg); height: 14px; }
 }
 
 /* ── CANVAS ── */
@@ -1115,3 +1129,70 @@ body.active-hub {
     background: rgba(112, 214, 255, 0.3);
     border-radius: 2px;
 }
+
+/* ============================================================    DUAL ORB ACTIVATION — CINEMATIC UTILITIES    ============================================================ */
+.bg-radial-gradient {
+    background: radial-gradient(circle at center, var(--tw-gradient-from) 0%, var(--tw-gradient-to) 70%);
+}
+
+.text-glow-cyan {
+    text-shadow: 0 0 20px rgba(112, 214, 255, 0.6);
+}
+
+.text-glow-pink {
+    text-shadow: 0 0 20px rgba(244, 114, 182, 0.6);
+}
+
+/* Glassmorphism Enhancements */
+.backdrop-blur-xl {
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+}
+
+.backdrop-blur-3xl {
+    backdrop-filter: blur(64px);
+    -webkit-backdrop-filter: blur(64px);
+}
+
+/* High-Fidelity Shockwave / Ignite Effects */
+.ignite-shockwave {
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, #fff 0%, transparent 60%);
+    border-radius: 50%;
+    filter: blur(20px);
+    pointer-events: none;
+    z-index: 30;
+}
+
+/* Energy Pulses */
+@keyframes energy-pulse {
+    0% { transform: scale(1); opacity: 0.1; }
+    50% { transform: scale(1.1); opacity: 0.3; }
+    100% { transform: scale(1); opacity: 0.1; }
+}
+
+.energy-pulse-active {
+    animation: energy-pulse 1.5s ease-in-out infinite;
+}
+
+/* Fix for Koi Fish Blend in Dark Core */
+.koi-fish-active {
+    filter: invert(1) brightness(1.5) contrast(1.2) drop-shadow(0 0 30px rgba(255, 255, 255, 0.4));
+    mix-blend-mode: screen;
+}
+
+@keyframes holographic-flicker {
+    0% { opacity: 0.8; transform: skew(0deg); }
+    10% { opacity: 0.5; transform: skew(0.5deg); }
+    15% { opacity: 0.9; transform: skew(0deg); }
+    25% { opacity: 0.7; transform: skew(-0.5deg); }
+    30% { opacity: 1; transform: skew(0deg); }
+    100% { opacity: 0.9; transform: skew(0deg); }
+}
+
+.holographic-flicker {
+    animation: holographic-flicker 2s infinite linear;
+}
+
