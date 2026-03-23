@@ -141,11 +141,15 @@ export function DualOrbPage() {
     return (
         <motion.div
             ref={containerRef}
-            className="fixed inset-0 w-screen h-screen bg-[#020617] overflow-hidden flex items-center justify-center"
+            className="fixed inset-0 w-screen h-screen bg-[#050b1d] overflow-hidden flex items-center justify-center"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
         >
+            {/* Background Logo - Only on Dual Orb Page now */}
+            <div className="center-logo visible pointer-events-none select-none z-0">
+                <div className="blue-watermark">DS_66</div>
+            </div>
             {/* Cinematic Background - Energy Field */}
             <div className="absolute inset-0 z-0">
                 <div className={`absolute inset-0 bg-radial-gradient from-blue-500/5 to-transparent transition-opacity duration-1000 ${phase !== 'idle' ? 'opacity-20' : 'opacity-0'}`} />
@@ -275,12 +279,7 @@ export function DualOrbPage() {
                         )}
                     </AnimatePresence>
 
-                    {/* Orb Glow & Ring */}
-                    <motion.div 
-                        className="absolute inset-[-40px] rounded-full border border-white/5"
-                        animate={phase === 'ignite' ? { scale: [1, 1.2, 1], borderColor: ORB_CONFIG[side].activeColor, opacity: [0.1, 0.4, 0.1] } : {}}
-                        transition={{ repeat: Infinity, duration: 2 }}
-                    />
+                    {/* Orb Glow & Ring removed for a cleaner look */}
 
                     {/* Main Orb Body */}
                     <motion.div

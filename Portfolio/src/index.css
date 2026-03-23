@@ -15,7 +15,7 @@ html, body {
     padding: 0;
     width: 100%;
     min-height: 100%;
-    background: #020617;
+    background: #050b1d;
     color: white;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     overflow-x: hidden;
@@ -161,23 +161,32 @@ body::-webkit-scrollbar {
     text-align: center;
 }
 
+.blue-watermark {
+    position: relative;
+    font-size: 8rem;
+    font-weight: 800;
+    color: #a5e5ff;
+    letter-spacing: 10px;
+    z-index: 2;
+    text-shadow: 0 0 20px rgba(165, 229, 255, 0.4);
+}
+
+.blue-watermark span {
+    color: inherit;
+}
+
 .ghost-watermark {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    z-index: 5;
-    opacity: 0;
-    transition: opacity 1s ease;
-    pointer-events: none;
-    font-size: clamp(4rem, 12vw, 9rem);
+    font-size: 25rem;
     font-weight: 900;
-    letter-spacing: -6px;
-    color: rgba(255, 255, 255, 0.04);
-    text-align: center;
+    color: rgba(255, 255, 255, 0.03);
+    white-space: nowrap;
     user-select: none;
-    line-height: 1;
-    text-shadow: 0 0 80px rgba(112, 214, 255, 0.06);
+    z-index: 1;
+    pointer-events: none;
 }
 
 .ghost-watermark.visible {
@@ -213,8 +222,8 @@ body::-webkit-scrollbar {
 
 /* ── PEARL ORB (MAIN) ── */
 .pearl-orb {
-    width: clamp(200px, 28vw, 360px);
-    height: clamp(200px, 28vw, 360px);
+    width: clamp(160px, 20vw, 240px);
+    height: clamp(160px, 20vw, 240px);
     border-radius: 50%;
     /* Adopting glassy look from reference */
     background: radial-gradient(circle at 30% 30%,

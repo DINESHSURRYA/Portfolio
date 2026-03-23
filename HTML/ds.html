@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DS_66 | Portfolio</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700;900&family=Inter:wght@400;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #050b1d;
+            --accent-blue: #a5e5ff;
+            --text-main: #f0f7ff;
+            --neon-glow: rgba(165, 229, 255, 0.4);
+            --watermark-opacity: 0.05;
+            --corner-wm-opacity: 0.25;
+            --kite-safe-zone: 100px; /* Space on right for the 3D Kite */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: 'Outfit', 'Inter', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* -------------------------------
+           WATERMARK SYSTEM (HIGH-LEVEL)
+        ------------------------------- */
+        .wm-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Fixed Bottom-Right Watermark */
+        .wm-fixed-corner {
+            position: fixed;
+            bottom: 40px;
+            right: calc(var(--kite-safe-zone) + 20px); /* Coexists with 3D kite */
+            opacity: var(--corner-wm-opacity);
+            mix-blend-mode: soft-light;
+            z-index: 1000;
+            transition: opacity 0.5s ease;
+            animation: breathingGlow 8s ease-in-out infinite;
+        }
+
+        .wm-fixed-corner .logo-text {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: var(--accent-blue);
+            text-shadow: 0 0 10px rgba(165, 229, 255, 0.2);
+        }
+
+        /* Ghost Watermark (Hero & Sections) */
+        .wm-ghost {
+            position: absolute;
+            font-size: 25rem;
+            font-weight: 900;
+            color: rgba(255, 255, 255, var(--watermark-opacity));
+            white-space: nowrap;
+            user-select: none;
+            mix-blend-mode: overlay;
+            z-index: 0;
+            will-change: transform;
+        }
+
+        /* Specific Placements */
+        .hero-wm {
+            top: 20%;
+            left: 50%;
+            transform: translate(-50%, -20%);
+        }
+
+        .projects-wm {
+            top: 120%;
+            left: -10%;
+            transform: rotate(-15deg);
+        }
+
+        .footer-logo {
+            font-size: 4rem;
+            font-weight: 900;
+            opacity: 0.15;
+            margin-bottom: 20px;
+        }
+
+        /* Animations */
+        @keyframes breathingGlow {
+            0%, 100% { opacity: var(--corner-wm-opacity); filter: drop-shadow(0 0 0 transparent); }
+            50% { opacity: calc(var(--corner-wm-opacity) + 0.1); filter: drop-shadow(0 0 8px var(--neon-glow)); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* -------------------------------
+           PORTFOLIO SECTIONS
+        ------------------------------- */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 2rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            background: rgba(5, 11, 29, 0.5);
+        }
+
+        .nav-logo {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--accent-blue);
+            text-decoration: none;
+            letter-spacing: 1px;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+        }
+
+        .nav-logo:hover { opacity: 1; }
+
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 100px 10%;
+            position: relative;
+        }
+
+        /* Hero Section */
+        #hero h1 {
+            font-size: 6rem;
+            font-weight: 900;
+            letter-spacing: -3px;
+            line-height: 0.9;
+            text-align: center;
+            background: linear-gradient(135deg, #fff 0%, #a5e5ff 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            z-index: 2;
+        }
+
+        #hero p {
+            font-size: 1.2rem;
+            opacity: 0.6;
+            margin-top: 1.5rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            z-index: 2;
+        }
+
+        /* Projects Section */
+        #projects h2 {
+            font-size: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .project-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            width: 100%;
+            max-width: 1200px;
+            z-index: 2;
+        }
+
+        .project-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 40px;
+            height: 350px;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .project-card:hover {
+            background: rgba(165, 229, 255, 0.05);
+            border-color: var(--accent-blue);
+            transform: translateY(-10px);
+        }
+
+        .project-card h3 { font-size: 1.5rem; margin-bottom: 10px; }
+        .project-card p { opacity: 0.5; font-size: 0.9rem; }
+
+        /* Footer */
+        footer {
+            padding: 100px 10%;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 3D Kite Zone Placeholder */
+        .kite-path-visualizer {
+            position: fixed;
+            right: 0;
+            top: 0;
+            width: var(--kite-safe-zone);
+            height: 100%;
+            background: rgba(165, 229, 255, 0.02);
+            border-left: 1px dashed rgba(165, 229, 255, 0.1);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Parallax Container */
+        .parallax-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+        }
+
+        @media (max-width: 768px) {
+            #hero h1 { font-size: 4rem; }
+            .wm-ghost { font-size: 15rem; }
+            :root { --kite-safe-zone: 60px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <a href="#" class="nav-logo">DS_66</a>
+        <nav>
+            <!-- Optional Nav Links -->
+        </nav>
+    </header>
+
+    <!-- Watermark Elements -->
+    <div class="wm-container">
+        <div class="wm-fixed-corner">
+            <div class="logo-text">DS<span>_</span>66</div>
+        </div>
+    </div>
+
+    <!-- 3D Kite Space Visualization -->
+    <div class="kite-path-visualizer"></div>
+
+    <main>
+        <section id="hero">
+            <div class="parallax-layer">
+                <div class="wm-ghost hero-wm" id="heroWm">DS_66</div>
+            </div>
+            <h1>Dinesh Surrya</h1>
+            <p>Creative AI Engineer & Fullstack Architect</p>
+        </section>
+
+        <section id="projects">
+            <div class="parallax-layer">
+                <div class="wm-ghost projects-wm" id="projectsWm">DS_66</div>
+            </div>
+            <h2>Curated Arsenal</h2>
+            <div class="project-grid">
+                <div class="project-card">
+                    <h3>Smart Campus</h3>
+                    <p>AI-driven facility management ecosystem.</p>
+                </div>
+                <div class="project-card">
+                    <h3>DataGenius</h3>
+                    <p>Neural data processing pipeline.</p>
+                </div>
+                <div class="project-card">
+                    <h3>Aether UI</h3>
+                    <p>Premium dark-mode component architecture.</p>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <div class="footer-logo">DS_66</div>
+            <p>&copy; 2024 DS_66. Crafted with Precision.</p>
+        </footer>
+    </main>
+
+    <script>
+        // Subtle Parallax Effect for Watermarks
+        document.addEventListener('scroll', () => {
+            const scroll = window.pageYOffset;
+            const heroWm = document.getElementById('heroWm');
+            const projectsWm = document.getElementById('projectsWm');
+
+            if (heroWm) {
+                heroWm.style.transform = `translate(-50%, calc(-20% + ${scroll * 0.1}px))`;
+            }
+            if (projectsWm) {
+                projectsWm.style.transform = `rotate(-15deg) translateY(${scroll * 0.05}px)`;
+            }
+        });
+
+        // Slight Parallax on Hover for Cards
+        const cards = document.querySelectorAll('.project-card');
+        cards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const xc = rect.width / 2;
+                const yc = rect.height / 2;
+                const dx = x - xc;
+                const dy = y - yc;
+                card.style.transform = `translateY(-10px) rotateY(${dx / 20}deg) rotateX(${-dy / 20}deg)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = `translateY(0) rotateY(0) rotateX(0)`;
+            });
+        });
+    </script>
+</body>
+
+</html>

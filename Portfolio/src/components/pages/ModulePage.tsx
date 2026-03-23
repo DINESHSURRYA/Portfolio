@@ -140,7 +140,7 @@ export function ModulePage() {
                     <div className="space-y-10 mt-10 ml-4 border-l border-white/10 pl-8">
                         {timelineData.map((item, i) => (
                             <motion.div key={i} className="relative mb-12" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}>
-                                <div className="absolute -left-[45px] top-0 w-8 h-8 rounded-full bg-[#020617] border-2 border-green-500/50 flex items-center justify-center shadow-[0_0_20px_rgba(34,197,94,0.3)]">
+                                <div className="absolute -left-[45px] top-0 w-8 h-8 rounded-full bg-[#050b1d] border-2 border-green-500/50 flex items-center justify-center shadow-[0_0_20px_rgba(34,197,94,0.3)]">
                                     <Calendar size={14} className="text-green-400" />
                                 </div>
                                 <span className="text-green-400 text-sm font-black tracking-widest uppercase mb-2 block">{item.year}</span>
@@ -216,7 +216,7 @@ export function ModulePage() {
 
     return (
         <motion.div
-            className="min-h-screen w-full bg-[#020617] flex flex-col items-center justify-start p-10 pt-24 relative"
+            className="min-h-screen w-full bg-[#050b1d] flex flex-col items-center justify-start p-10 pt-24 relative"
             initial={{ opacity: 0, x: 100 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -100 }}

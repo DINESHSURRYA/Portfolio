@@ -7,7 +7,7 @@ export function DialogSystem() {
 
     return (
         <motion.div
-            className="h-screen w-screen flex items-center justify-center bg-[#020617] relative overflow-hidden"
+            className="h-screen w-screen flex items-center justify-center bg-[#050b1d] relative overflow-hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

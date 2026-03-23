@@ -68,7 +68,7 @@ export function KiteScrollbar() {
 
                     {/* Kite Tail */}
                     <div className="absolute top-[100%] left-1/2 -translate-x-1/2 w-[2px] h-12 bg-gradient-to-bottom from-[#70d6ff] to-transparent origin-top animate-kite-tail">
-                        <div className="absolute -bottom-2 -left-1 w-2 h-2 rounded-full border border-[#70d6ff] bg-[#020617] shadow-[0_0_8px_#70d6ff]" />
+                        <div className="absolute -bottom-2 -left-1 w-2 h-2 rounded-full border border-[#70d6ff] bg-[#050b1d] shadow-[0_0_8px_#70d6ff]" />
                     </div>
                 </div>
             </motion.div>

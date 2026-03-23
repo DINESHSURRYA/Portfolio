@@ -10,7 +10,8 @@ import { AudioToggle } from './components/ui/AudioToggle';
 import { GuidanceBar } from './components/ui/GuidanceBar';
 import { useCursor } from './hooks/useCursor';
 import { useEffect } from 'react';
-import { KiteIndicator } from './components/ui/KiteIndicator';
+import { SkyPage } from './components/pages/SkyPage';
+import { KiteScrollbar3D } from './components/ui/KiteScrollbar3D';
 
 function App() {
   const location = useLocation();
@@ -24,9 +25,9 @@ function App() {
   const isModule = location.pathname.startsWith('/module');
 
   return (
-    <div className="relative w-screen min-h-screen bg-[#020617] overflow-x-hidden">
+    <div className="relative w-screen min-h-screen bg-[#050b1d] overflow-x-hidden">
       {/* Global Interactive Navigator */}
-      <KiteIndicator />
+      <KiteScrollbar3D />
 
       {/* Global Canvas Layers */}
       <SnowCanvas />
@@ -53,14 +54,13 @@ function App() {
           <Route path="/dialog/:orbType" element={<DialogSystem />} />
           <Route path="/hub" element={<ExploreHub />} />
           <Route path="/module/:id" element={<ModulePage />} />
+          <Route path="/kite" element={<SkyPage />} />
         </Routes>
       </AnimatePresence>
 
       {/* Large faint background DS_66 ghost text */}
-      <div className="fixed inset-0 flex items-center justify-center pointer-events-none z-0">
-        <div className="text-[25vw] font-black text-white/[0.02] tracking-[-0.05em] select-none leading-none">
-          DS_66
-        </div>
+      <div className="ghost-watermark">
+        DS_66
       </div>
     </div>
   );
