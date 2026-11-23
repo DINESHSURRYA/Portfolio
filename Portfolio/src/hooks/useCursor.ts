@@ -1,62 +1,86 @@
 import { useEffect, useRef, useCallback } from 'react';
 
+export type CursorType = 'default' | 'pointer' | 'text' | 'grab' | 'grabbing';
+
+const POINTER_SELECTOR =
+    'a, button, [role="button"], .cursor-pointer, .hub-card, .pearl-orb, .split-orb, .bento-tile, .explore-btn, .close-hub, .capsule-close, .audio-toggle, .fullscreen-toggle, .book-nav-btn, .arsenal-card, .contact-btn, [data-cursor="pointer"]';
+
+const TEXT_SELECTOR = 'input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]), textarea, [contenteditable="true"]';
+const GRAB_SELECTOR = '[data-cursor="grab"]';
+
+function detectCursorType(target: HTMLElement | null, isPressed: boolean): CursorType {
+    if (!target) return 'default';
+    if (target.closest(GRAB_SELECTOR)) {
+        return isPressed ? 'grabbing' : 'grab';
+    }
+    if (target.closest(TEXT_SELECTOR)) {
+        return 'text';
+    }
+    if (target.closest(POINTER_SELECTOR)) {
+        return 'pointer';
+    }
+    return 'default';
+}
+
 export function useCursor() {
     const cursorRef = useRef<HTMLDivElement | null>(null);
     const lastXRef = useRef(0);
     const lastYRef = useRef(0);
-    const cursorRotRef = useRef(0);
+    const hueRef = useRef(185);
+    const isPressedRef = useRef(false);
+    const lastTargetRef = useRef<HTMLElement | null>(null);
 
-    const createSparkle = useCallback(() => {
-        const cursor = cursorRef.current;
-        if (!cursor || !window.matchMedia('(pointer: fine)').matches) return;
-        const dsTextEl = cursor.querySelector('.ds-text') as HTMLElement;
-        if (!dsTextEl) return;
-        const rect = dsTextEl.getBoundingClientRect();
-        const x = rect.left + rect.width / 2;
-        const y = rect.top + rect.height / 2;
+    const createSparkle = useCallback((x: number, y: number, velocity = 14) => {
+        if (!window.matchMedia('(pointer: fine)').matches) return;
 
         const sparkle = document.createElement('div');
         sparkle.className = 'ds-trail';
         sparkle.innerText = 'DS';
 
-        const ox = (Math.random() - 0.5) * 10;
-        const oy = (Math.random() - 0.5) * 10;
-        sparkle.style.left = (x + ox) + 'px';
-        sparkle.style.top = (y + oy) + 'px';
+        hueRef.current = (hueRef.current + 15) % 360;
+        const color = `hsl(${hueRef.current}, 100%, 75%)`;
 
-        const colors = ['#ff4d6d', '#ffd700', '#ffffff'];
-        const color = colors[Math.floor(Math.random() * colors.length)];
+        // Spawn trail from the DS badge area slightly behind the pointer tip
+        sparkle.style.left = `${x + 18}px`;
+        sparkle.style.top = `${y + 18}px`;
         sparkle.style.color = color;
-        sparkle.style.textShadow = `0 0 8px ${color}`;
+        sparkle.style.fontSize = `${Math.min(9 + velocity / 6, 18)}px`;
+        sparkle.style.textShadow = `0 0 10px ${color}`;
+
         document.body.appendChild(sparkle);
-        setTimeout(() => sparkle.remove(), 700);
+        setTimeout(() => sparkle.remove(), 550);
     }, []);
 
-    const refreshHoverTargets = useCallback(() => {
-        const cursor = cursorRef.current;
-        if (!cursor) return;
-        const targets = document.querySelectorAll(
-            '.pearl-orb, .split-orb, .bento-tile, .explore-btn, .close-hub, .capsule-close, .audio-toggle, .arsenal-card, .contact-btn'
-        );
-        targets.forEach((t) => {
-            t.addEventListener('mouseenter', () => {
-                cursor.classList.add('hover');
-                cursor.style.transform = `rotate(${cursorRotRef.current}deg) scale(1.2)`;
-            });
-            t.addEventListener('mouseleave', () => {
-                cursor.classList.remove('hover');
-                cursor.style.transform = `rotate(${cursorRotRef.current}deg) scale(1.0)`;
-            });
-            t.addEventListener('mousedown', () => {
-                cursor.style.transform = `rotate(${cursorRotRef.current}deg) scale(0.8)`;
-                for (let i = 0; i < 8; i++) setTimeout(() => createSparkle(), i * 50);
-            });
-            t.addEventListener('mouseup', () => {
-                const scale = cursor.classList.contains('hover') ? 1.2 : 1.0;
-                cursor.style.transform = `rotate(${cursorRotRef.current}deg) scale(${scale})`;
-            });
-        });
-    }, [createSparkle]);
+    const createNovaBurst = useCallback((x: number, y: number) => {
+        if (!window.matchMedia('(pointer: fine)').matches) return;
+
+        const ring = document.createElement('div');
+        ring.className = 'ds-nova-ring';
+        ring.style.left = `${x}px`;
+        ring.style.top = `${y}px`;
+        document.body.appendChild(ring);
+        setTimeout(() => ring.remove(), 500);
+
+        for (let i = 0; i < 8; i++) {
+            const angle = (i / 8) * Math.PI * 2;
+            const vx = Math.cos(angle) * 28;
+            const vy = Math.sin(angle) * 28;
+
+            const s = document.createElement('div');
+            s.className = 'ds-trail';
+            s.innerText = 'DS';
+            s.style.fontSize = '11px';
+            s.style.left = `${x + vx}px`;
+            s.style.top = `${y + vy}px`;
+            const color = `hsl(${(hueRef.current + i * 40) % 360}, 100%, 80%)`;
+            s.style.color = color;
+            s.style.textShadow = `0 0 10px ${color}`;
+            document.body.appendChild(s);
+            setTimeout(() => s.remove(), 550);
+        }
+    }, []);
+
+    const refreshHoverTargets = useCallback(() => {}, []);
 
     useEffect(() => {
         const cursor = cursorRef.current;
@@ -66,28 +90,60 @@ export function useCursor() {
             return;
         }
 
+        cursor.dataset.cursorType = 'default';
+
+        const applyCursorState = (target: HTMLElement | null) => {
+            const nextType = detectCursorType(target, isPressedRef.current);
+            cursor.dataset.cursorType = nextType;
+            cursor.style.scale = isPressedRef.current ? '0.86' : '1';
+        };
+
         const onMove = (e: MouseEvent) => {
-            cursor.style.left = e.clientX + 'px';
-            cursor.style.top = e.clientY + 'px';
-            const dx = e.clientX - lastXRef.current;
-            const dist = Math.hypot(dx, e.clientY - lastYRef.current);
-            if (dist > 2) {
-                const target = Math.min(Math.max(dx * 0.5, -15), 15);
-                cursorRotRef.current += (target - cursorRotRef.current) * 0.1;
-                const scale = cursor.classList.contains('hover') ? 1.2 : 1.0;
-                cursor.style.transform = `rotate(${cursorRotRef.current}deg) scale(${scale})`;
-            }
-            if (dist > 15) {
-                createSparkle();
+            cursor.style.opacity = '1';
+            cursor.style.left = `${e.clientX}px`;
+            cursor.style.top = `${e.clientY}px`;
+
+            const target = e.target as HTMLElement | null;
+            lastTargetRef.current = target;
+            applyCursorState(target);
+
+            const dist = Math.hypot(e.clientX - lastXRef.current, e.clientY - lastYRef.current);
+            if (dist > 16) {
+                createSparkle(e.clientX, e.clientY, dist);
                 lastXRef.current = e.clientX;
                 lastYRef.current = e.clientY;
             }
         };
 
-        document.addEventListener('mousemove', onMove);
-        refreshHoverTargets();
-        return () => document.removeEventListener('mousemove', onMove);
-    }, [createSparkle, refreshHoverTargets]);
+        const onDown = (e: MouseEvent) => {
+            isPressedRef.current = true;
+            const target = e.target as HTMLElement | null;
+            lastTargetRef.current = target;
+            applyCursorState(target);
+            createNovaBurst(e.clientX, e.clientY);
+        };
+
+        const onUp = () => {
+            isPressedRef.current = false;
+            applyCursorState(lastTargetRef.current);
+        };
+
+        const onLeave = () => {
+            cursor.style.opacity = '0';
+        };
+
+        document.addEventListener('mousemove', onMove, { passive: true });
+        document.addEventListener('mousedown', onDown);
+        document.addEventListener('mouseup', onUp);
+        document.addEventListener('mouseleave', onLeave);
+
+        return () => {
+            document.removeEventListener('mousemove', onMove);
+            document.removeEventListener('mousedown', onDown);
+            document.removeEventListener('mouseup', onUp);
+            document.removeEventListener('mouseleave', onLeave);
+        };
+    }, [createSparkle, createNovaBurst]);
 
     return { cursorRef, refreshHoverTargets };
 }

@@ -11,7 +11,7 @@ export function ProjectArsenal() {
                     key={key}
                     project={project}
                     video={videoLibrary[index % videoLibrary.length]}
-                    image={imageLibrary[index % imageLibrary.length]}
+                    image={project.image || imageLibrary[index % imageLibrary.length]}
                 />
             ))}
         </div>

@@ -1,0 +1,219 @@
+/* ── EXPLORE HUB — REACT BITS SPOTLIGHT GLASS BENTO ── */
+.hub-bento-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+    max-width: 1180px;
+}
+
+@media (max-width: 960px) {
+    .hub-bento-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .hub-bento-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.hub-card {
+    position: relative;
+    border-radius: 26px;
+    padding: 28px;
+    background: linear-gradient(
+        160deg,
+        rgba(14, 24, 56, 0.72) 0%,
+        rgba(6, 12, 32, 0.82) 100%
+    );
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow:
+        0 18px 45px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 215px;
+    transition:
+        transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.35s ease,
+        box-shadow 0.35s ease;
+}
+
+/* Mouse-following React Bits Spotlight layer */
+.hub-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+        420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        var(--card-spotlight, rgba(112, 214, 255, 0.2)),
+        transparent 62%
+    );
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.hub-card:hover::before {
+    opacity: 1;
+}
+
+.hub-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--card-border, rgba(112, 214, 255, 0.45));
+    box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.6),
+        0 0 42px var(--card-glow, rgba(112, 214, 255, 0.16)),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.hub-card--span-2 {
+    grid-column: span 2;
+}
+
+@media (max-width: 640px) {
+    .hub-card--span-2 {
+        grid-column: span 1;
+    }
+}
+
+.hub-card-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s ease;
+}
+
+.hub-card:hover .hub-card-icon {
+    transform: scale(1.08) rotate(-4deg);
+}
+
+/* ── TECH STACK ARSENAL CARDS & GLOWING SKILL CHIPS ── */
+.skills-bento-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin: 28px auto 0;
+    width: 100%;
+    max-width: 980px;
+}
+
+@media (max-width: 768px) {
+    .skills-bento-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+}
+
+@media (max-width: 640px) {
+    .hub-card {
+        padding: 20px;
+        border-radius: 22px;
+        min-height: auto;
+    }
+}
+
+/* ── PAGES 4-10 STYLIZED HOLOGRAPHIC GLASS STAGE ── */
+.module-stage-card {
+    position: relative;
+    width: 100%;
+    max-width: 1080px;
+    margin-left: auto;
+    margin-right: auto;
+    border-radius: 40px;
+    background: linear-gradient(
+        165deg,
+        rgba(12, 22, 52, 0.78) 0%,
+        rgba(6, 12, 32, 0.88) 55%,
+        rgba(5, 10, 26, 0.92) 100%
+    );
+    backdrop-filter: blur(32px);
+    -webkit-backdrop-filter: blur(32px);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow:
+        0 28px 90px rgba(0, 0, 0, 0.62),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+}
+
+@media (max-width: 640px) {
+    .module-stage-card {
+        border-radius: 26px;
+    }
+}
+
+.module-glass-tile {
+    position: relative;
+    border-radius: 24px;
+    background: linear-gradient(
+        160deg,
+        rgba(15, 26, 60, 0.72) 0%,
+        rgba(7, 13, 34, 0.84) 100%
+    );
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow:
+        0 16px 40px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    transition:
+        transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.module-glass-tile:hover {
+    transform: translateY(-4px);
+    border-color: var(--tile-border, rgba(112, 214, 255, 0.45));
+    box-shadow:
+        0 22px 54px rgba(0, 0, 0, 0.55),
+        0 0 36px var(--tile-glow, rgba(112, 214, 255, 0.16)),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.skill-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.86);
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    transition:
+        transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.25s ease,
+        background 0.25s ease,
+        box-shadow 0.25s ease,
+        color 0.25s ease;
+}
+
+@media (max-width: 640px) {
+    .skill-chip {
+        padding: 7px 12px;
+        font-size: 12px;
+    }
+}
+
+.skill-chip:hover {
+    transform: translateY(-2px);
+    color: #ffffff;
+    border-color: var(--chip-border, rgba(112, 214, 255, 0.5));
+    background: var(--chip-bg, rgba(112, 214, 255, 0.14));
+    box-shadow: 0 6px 20px var(--chip-glow, rgba(112, 214, 255, 0.22));
+}

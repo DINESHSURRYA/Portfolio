@@ -1,269 +1,552 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { useNavigate, useParams } from 'react-router-dom';
-import { bentoTiles, projectsData, skillsData, timelineData, achievementsData, videoLibrary } from '../../data/portfolioData';
-import { Github, Mail, Linkedin, Twitter, ExternalLink, Calendar, MapPin, Award, Code } from 'lucide-react';
+import { useCallback, useEffect, useState, type MouseEvent } from 'react';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useParams } from 'react-router-dom';
+import { TextType } from '../reactbits/TextType';
+import { ShinyText } from '../reactbits/ShinyText';
+import { ProfileShowcase } from './ProfileShowcase';
+import { ProjectsShowcase } from './ProjectsShowcase';
+import { TechStackShowcase } from './TechStackShowcase';
+import { JourneyTimeline } from './JourneyTimeline';
+import { AchievementsShowcase } from './AchievementsShowcase';
+import { ContactShowcase } from './ContactShowcase';
+import { bentoTiles, type SectionKey } from '../../data/portfolioData';
+import { Sparkles } from 'lucide-react';
 
-const accents: Record<string, string> = {
-    profile: 'rgba(112, 214, 255, 0.4)',    // Cyan
-    projects: 'rgba(168, 85, 247, 0.4)',   // Purple
-    skills: 'rgba(244, 63, 94, 0.4)',      // Rose
-    experience: 'rgba(34, 197, 94, 0.4)',  // Green
-    contact: 'rgba(234, 179, 8, 0.4)',     // Yellow
-    achievements: 'rgba(59, 130, 246, 0.4)',// Blue
-};
-
-interface ProjectCardProps {
-    project: any;
-    index: number;
+interface ModuleTheme {
+    color: string;
+    accent: string;
+    border: string;
+    glow: string;
+    pillBg: string;
+    gradientText: string;
 }
 
-const ProjectCard = ({ project, index }: ProjectCardProps) => {
-    const [isHovered, setIsHovered] = useState(false);
-    // Assign a video from library loop
-    const videoUrl = videoLibrary[index % videoLibrary.length];
-
-    return (
-        <motion.div
-            className="relative aspect-square w-full rounded-[40px] overflow-hidden group cursor-none"
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: index * 0.1, duration: 0.8 }}
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
-            whileHover={{ scale: 1.05, zIndex: 50 }}
-            style={{
-                boxShadow: isHovered 
-                    ? `0 0 80px rgba(112, 214, 255, 0.3), inset 0 0 100px rgba(0,0,0,0.8)` 
-                    : `0 20px 40px rgba(0,0,0,0.6)`,
-                border: '1px solid rgba(255,255,255,0.08)'
-            }}
-        >
-            {/* Dark Glass Base */}
-            <div className="absolute inset-0 bg-[#030712]/90 backdrop-blur-3xl z-0" />
-            
-            {/* Video Preview layer */}
-            <div className="absolute inset-0 z-[1] overflow-hidden opacity-30 group-hover:opacity-60 transition-opacity">
-                {isHovered ? (
-                    <video 
-                        src={videoUrl} 
-                        autoPlay 
-                        muted 
-                        loop 
-                        playsInline
-                        className="w-full h-full object-cover scale-110 group-hover:scale-100 transition-transform duration-1000"
-                    />
-                ) : (
-                    <img src={project.image} alt={project.title} className="w-full h-full object-cover grayscale opacity-40" />
-                )}
-            </div>
-
-            {/* Neon Glowing Edge Gradient Border (Active on Hover) */}
-            <div className="absolute inset-0 rounded-[40px] border-2 border-white/5 group-hover:border-cyan-500/40 transition-all pointer-events-none z-10" />
-            
-            {/* Content Overlay */}
-            <div className="absolute inset-x-0 bottom-0 p-10 z-[10] bg-gradient-to-t from-black via-black/80 to-transparent">
-                <motion.div
-                    animate={{ y: isHovered ? 0 : 20 }}
-                    transition={{ type: "spring", damping: 15 }}
-                >
-                    <div className="flex items-center gap-3 mb-4">
-                        <div className="px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-[10px] uppercase font-black tracking-[3px] text-cyan-400">
-                           {project.tag.split(' ')[0]} 
-                        </div>
-                    </div>
-                    <h3 className="text-4xl font-black text-white tracking-tighter mb-4 leading-none">{project.title}</h3>
-                    <p className={`text-white/40 text-sm leading-relaxed mb-8 transition-all duration-500 ${isHovered ? 'opacity-100' : 'opacity-0 h-0 pointer-events-none'}`}>
-                        {project.desc}
-                    </p>
-                    
-                    <div className={`flex gap-6 transition-all duration-300 ${isHovered ? 'opacity-100' : 'opacity-40'}`}>
-                        <div className="flex items-center gap-2 text-[10px] font-bold text-white/60">
-                            <Code size={14} className="text-purple-400" />
-                            {project.tech[0]} + {project.tech.length - 1}
-                        </div>
-                        <div className="flex items-center gap-4 ml-auto">
-                            <a href={project.githubUrl} target="_blank" className="hover:text-cyan-400 transition-colors"><Github size={20} /></a>
-                            {project.liveUrl && <a href={project.liveUrl} target="_blank" className="hover:text-cyan-400 transition-colors"><ExternalLink size={20} /></a>}
-                        </div>
-                    </div>
-                </motion.div>
-            </div>
-
-            {/* Bloom Bloom Effect */}
-            <div className="absolute -inset-[50%] bg-white/5 blur-[120px] rounded-full opacity-0 pointer-events-none group-hover:opacity-20 transition-opacity" />
-        </motion.div>
-    );
+const MODULE_THEMES: Record<SectionKey, ModuleTheme> = {
+    profile: {
+        color: '#70d6ff',
+        accent: 'rgba(112, 214, 255, 0.45)',
+        border: 'rgba(112, 214, 255, 0.4)',
+        glow: 'rgba(112, 214, 255, 0.16)',
+        pillBg: 'rgba(112, 214, 255, 0.12)',
+        gradientText: 'from-white via-cyan-100 to-sky-300',
+    },
+    projects: {
+        color: '#c084fc',
+        accent: 'rgba(168, 85, 247, 0.45)',
+        border: 'rgba(192, 132, 252, 0.42)',
+        glow: 'rgba(192, 132, 252, 0.16)',
+        pillBg: 'rgba(192, 132, 252, 0.12)',
+        gradientText: 'from-white via-purple-100 to-fuchsia-300',
+    },
+    skills: {
+        color: '#fb7185',
+        accent: 'rgba(244, 63, 94, 0.45)',
+        border: 'rgba(251, 113, 133, 0.42)',
+        glow: 'rgba(251, 113, 133, 0.16)',
+        pillBg: 'rgba(251, 113, 133, 0.12)',
+        gradientText: 'from-white via-rose-100 to-pink-300',
+    },
+    experience: {
+        color: '#4ade80',
+        accent: 'rgba(34, 197, 94, 0.45)',
+        border: 'rgba(74, 222, 128, 0.42)',
+        glow: 'rgba(74, 222, 128, 0.16)',
+        pillBg: 'rgba(74, 222, 128, 0.12)',
+        gradientText: 'from-white via-emerald-100 to-green-300',
+    },
+    contact: {
+        color: '#fbbf24',
+        accent: 'rgba(234, 179, 8, 0.45)',
+        border: 'rgba(251, 191, 36, 0.42)',
+        glow: 'rgba(251, 191, 36, 0.16)',
+        pillBg: 'rgba(251, 191, 36, 0.12)',
+        gradientText: 'from-white via-amber-100 to-yellow-300',
+    },
+    achievements: {
+        color: '#60a5fa',
+        accent: 'rgba(59, 130, 246, 0.45)',
+        border: 'rgba(96, 165, 250, 0.42)',
+        glow: 'rgba(96, 165, 250, 0.16)',
+        pillBg: 'rgba(96, 165, 250, 0.12)',
+        gradientText: 'from-white via-blue-100 to-cyan-300',
+    },
 };
 
 export function ModulePage() {
-    const navigate = useNavigate();
     const { id } = useParams<{ id: string }>();
-    const index = parseInt(id || '1') - 1;
+    const index = parseInt(id || '1', 10) - 1;
     const tile = bentoTiles[index];
-    const accent = accents[tile?.key || 'profile'] || accents.profile;
+    const isProfilePage = tile?.key === 'profile';
+    const isProjectsPage = tile?.key === 'projects';
+    const isSkillsPage = tile?.key === 'skills';
+    const isExperiencePage = tile?.key === 'experience';
+    const isContactPage = tile?.key === 'contact';
+    const isAchievementsPage = tile?.key === 'achievements';
+    const hasAtmosphericStage =
+        isProfilePage ||
+        isProjectsPage ||
+        isSkillsPage ||
+        isExperiencePage ||
+        isContactPage ||
+        isAchievementsPage;
+
+    const currentId = id || '1';
+    const [dismissedIntroId, setDismissedIntroId] = useState<string | null>(null);
+    const [typedIntroId, setTypedIntroId] = useState<string | null>(null);
+
+    const showNameIntro = isProfilePage && dismissedIntroId !== currentId;
+    const nameTyped = typedIntroId === currentId;
+
+    const handleNameTypingComplete = useCallback(() => {
+        setTypedIntroId(currentId);
+    }, [currentId]);
+
+    useEffect(() => {
+        if (!showNameIntro || !nameTyped) return;
+        const exitTimer = setTimeout(() => {
+            setDismissedIntroId(currentId);
+        }, 1200);
+        return () => clearTimeout(exitTimer);
+    }, [showNameIntro, nameTyped, currentId]);
 
     if (!tile) return null;
+
+    const theme = MODULE_THEMES[tile.key] || MODULE_THEMES.profile;
+    const chapterNum = String(index + 4).padStart(2, '0');
 
     const renderContent = () => {
         switch (tile.key) {
             case 'projects':
-                return (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12 pb-32 max-w-6xl mx-auto w-full px-4">
-                        {Object.values(projectsData).map((project, i) => (
-                            <ProjectCard key={project.id} project={project} index={i} />
-                        ))}
-                    </div>
-                );
+                return <ProjectsShowcase variant="stage" />;
+
             case 'skills':
-                return (
-                    <div className="space-y-8 mt-10">
-                        {skillsData.map((cat, i) => (
-                            <motion.div key={cat.category} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.1 }}>
-                                <h3 className="text-rose-400 text-xs font-black uppercase tracking-widest mb-4 flex items-center gap-2">
-                                    <span className="w-8 h-px bg-rose-400/30" /> {cat.category}
-                                </h3>
-                                <div className="flex flex-wrap gap-3">
-                                    {cat.items.map(skill => (
-                                        <div key={skill} className="px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-lg font-medium hover:bg-rose-500/10 hover:border-rose-500/40 transition-all">
-                                            {skill}
-                                        </div>
-                                    ))}
-                                </div>
-                            </motion.div>
-                        ))}
-                    </div>
-                );
+                return <TechStackShowcase variant="stage" />;
+
             case 'experience':
-                return (
-                    <div className="space-y-10 mt-10 ml-4 border-l border-white/10 pl-8">
-                        {timelineData.map((item, i) => (
-                            <motion.div key={i} className="relative mb-12" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}>
-                                <div className="absolute -left-[45px] top-0 w-8 h-8 rounded-full bg-[#050b1d] border-2 border-green-500/50 flex items-center justify-center shadow-[0_0_20px_rgba(34,197,94,0.3)]">
-                                    <Calendar size={14} className="text-green-400" />
-                                </div>
-                                <span className="text-green-400 text-sm font-black tracking-widest uppercase mb-2 block">{item.year}</span>
-                                <h3 className="text-2xl font-black mb-1">{item.title}</h3>
-                                <p className="text-white/40 font-bold mb-4 flex items-center gap-2 italic"><MapPin size={14} /> {item.company}</p>
-                                <p className="text-white/60 leading-relaxed text-lg">{item.description}</p>
-                            </motion.div>
-                        ))}
-                    </div>
-                );
+                return <JourneyTimeline variant="stage" />;
+
             case 'achievements':
-                return (
-                    <div className="space-y-6 mt-10">
-                        {achievementsData.map((ach, i) => (
-                            <motion.div key={i} className="p-6 bg-white/5 border border-white/10 rounded-2xl flex gap-6 items-center hover:bg-blue-500/5 transition-colors" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.1 }}>
-                                <div className="w-16 h-16 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center shrink-0">
-                                    <Award size={32} className="text-blue-400" />
-                                </div>
-                                <div>
-                                    <div className="flex items-center gap-3 mb-1">
-                                        <h3 className="text-xl font-black">{ach.tag}</h3>
-                                        <span className="text-[10px] bg-blue-500/20 text-blue-300 px-2 py-0.5 rounded-full font-bold uppercase tracking-widest">{ach.rank}</span>
-                                    </div>
-                                    <p className="text-white/60 leading-relaxed">{ach.desc}</p>
-                                </div>
-                            </motion.div>
-                        ))}
-                    </div>
-                );
+                return <AchievementsShowcase variant="stage" />;
+
             case 'contact':
-                return (
-                    <div className="mt-12 text-center flex flex-col items-center">
-                        <motion.div initial={{ scale: 0.8 }} animate={{ scale: 1 }} className="p-10 rounded-[50px] bg-yellow-500/5 border border-yellow-500/20 shadow-[0_0_100px_rgba(234,179,8,0.05)] max-w-md w-full">
-                            <h3 className="text-3xl font-black mb-6">Let's Connect</h3>
-                            <div className="space-y-4">
-                                <a href="mailto:dineshsurrya66@gmail.com" className="flex items-center justify-center gap-3 p-4 bg-white/5 rounded-2xl border border-white/10 hover:bg-yellow-500/10 hover:border-yellow-500/40 transition-all text-xl font-bold">
-                                    <Mail size={24} /> Email Me
-                                </a>
-                                <div className="flex gap-4">
-                                    <a href="https://github.com/DINESHSURRYA" target="_blank" className="flex-1 flex items-center justify-center gap-2 p-4 bg-white/5 rounded-2xl border border-white/10 hover:bg-white/10 transition-all"><Github /> Github</a>
-                                    <a href="#" className="flex-1 flex items-center justify-center gap-2 p-4 bg-white/5 rounded-2xl border border-white/10 hover:bg-blue-500/10 transition-all"><Linkedin /> LinkedIn</a>
-                                    <a href="#" className="flex-1 flex items-center justify-center gap-2 p-4 bg-white/5 rounded-2xl border border-white/10 hover:bg-cyan-500/10 transition-all"><Twitter /> Twitter</a>
-                                </div>
-                            </div>
-                        </motion.div>
-                        <p className="mt-10 text-white/30 text-sm max-w-xs leading-loose italic">
-                            Currently exploring new horizons in AI and Full-Stack Engineering. Resonance frequency: Stable.
-                        </p>
-                    </div>
-                );
-            default: // profile
-                return (
-                    <div className="mt-10 text-center space-y-8">
-                        <p className="text-white/70 leading-relaxed text-xl max-w-2xl mx-auto">{tile.desc}</p>
-                        <div className="grid grid-cols-2 md:grid-cols-3 gap-6 pt-10">
-                            <div className="p-6 bg-white/5 border border-white/10 rounded-3xl">
-                                <div className="text-4xl font-black mb-1 text-cyan-400">20+</div>
-                                <div className="text-xs uppercase tracking-widest text-white/40">Projects</div>
-                            </div>
-                            <div className="p-6 bg-white/5 border border-white/10 rounded-3xl">
-                                <div className="text-4xl font-black mb-1 text-cyan-400">985</div>
-                                <div className="text-xs uppercase tracking-widest text-white/40">CodeVita Rank</div>
-                            </div>
-                            <div className="p-6 bg-white/5 border border-white/10 rounded-3xl col-span-2 md:col-span-1">
-                                <div className="text-4xl font-black mb-1 text-cyan-400">4.0</div>
-                                <div className="text-xs uppercase tracking-widest text-white/40">Industry Cert</div>
-                            </div>
-                        </div>
-                    </div>
-                );
+                return <ContactShowcase variant="stage" />;
+
+            default: // profile (Page 04)
+                return <ProfileShowcase isRevealed={!showNameIntro} />;
         }
+    };
+
+    const handleStageMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+        if (!hasAtmosphericStage) return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.setProperty('--stage-x', `${e.clientX - rect.left}px`);
+        e.currentTarget.style.setProperty('--stage-y', `${e.clientY - rect.top}px`);
     };
 
     return (
         <motion.div
-            className="min-h-screen w-full bg-[#050b1d] flex flex-col items-center justify-start p-10 pt-24 relative"
-            initial={{ opacity: 0, x: 100 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -100 }}
-            transition={{ type: "spring", damping: 25, stiffness: 120 }}
+            className="min-h-screen w-full bg-[#050b1d] flex flex-col items-center justify-center px-3.5 sm:px-6 md:px-10 pt-20 sm:pt-28 pb-24 relative"
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -18 }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
         >
-            <div className="fixed top-14 left-14 z-[100]">
-                <button
-                    className="group flex items-center gap-3 text-white/40 hover:text-white transition-all uppercase tracking-[4px] text-xs font-black px-8 py-4 border border-white/10 rounded-full bg-white/5 backdrop-blur-md hover:bg-white/10 hover:border-white/20"
-                    onClick={() => navigate('/hub')}
-                >
-                    <span className="group-hover:-translate-x-1 transition-transform">←</span> Hub
-                </button>
-            </div>
+            {/* Full-Page React Bits Typing Name Intro Overlay on Page 04 (Who I Am) */}
+            {typeof document !== 'undefined' &&
+                createPortal(
+                    <AnimatePresence>
+                        {showNameIntro && (
+                            <motion.div
+                                key="profile-name-intro"
+                                onClick={() => setDismissedIntroId(currentId)}
+                                className="fixed inset-0 z-[220] bg-[#050b1d]/96 backdrop-blur-2xl flex flex-col items-center justify-center px-6 text-center cursor-pointer select-none overflow-hidden"
+                                initial={{ opacity: 1 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0, scale: 1.04, filter: 'blur(10px)' }}
+                                transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                            >
+                                {/* Ambient Center Spotlight */}
+                                <div
+                                    className="pointer-events-none absolute w-[540px] h-[540px] rounded-full blur-[140px] opacity-30"
+                                    style={{
+                                        background:
+                                            'radial-gradient(circle, rgba(0,242,255,0.65) 0%, rgba(168,85,247,0.35) 50%, transparent 72%)',
+                                    }}
+                                />
 
+                                {/* Subtle Concentric Holographic Orbital Rings */}
+                                <motion.div
+                                    className="pointer-events-none absolute w-[360px] h-[360px] sm:w-[500px] sm:h-[500px] rounded-full border border-cyan-300/10"
+                                    animate={{ rotate: 360, scale: [0.96, 1.03, 0.96] }}
+                                    transition={{
+                                        rotate: { duration: 30, repeat: Infinity, ease: 'linear' },
+                                        scale: { duration: 4.5, repeat: Infinity, ease: 'easeInOut' },
+                                    }}
+                                />
+                                <motion.div
+                                    className="pointer-events-none absolute w-[260px] h-[260px] sm:w-[360px] sm:h-[360px] rounded-full border border-dashed border-purple-300/15"
+                                    animate={{ rotate: -360 }}
+                                    transition={{ duration: 22, repeat: Infinity, ease: 'linear' }}
+                                />
+
+                                {/* Typed Highlighted Full Name */}
+                                <div className="relative z-10 flex flex-col items-center">
+                                    <h1
+                                        className="text-4xl sm:text-6xl md:text-8xl font-black tracking-tight bg-gradient-to-r from-white via-cyan-200 to-purple-300 bg-clip-text text-transparent leading-tight"
+                                        style={{
+                                            filter: 'drop-shadow(0 0 28px rgba(112, 214, 255, 0.45))',
+                                        }}
+                                    >
+                                        <TextType
+                                            text="Dinesh Surrya G"
+                                            typingSpeed={75}
+                                            initialDelay={220}
+                                            showCursor={true}
+                                            cursorCharacter="|"
+                                            soundEnabled={true}
+                                            cursorClassName="text-cyan-300 drop-shadow-[0_0_12px_#00f2ff]"
+                                            onComplete={handleNameTypingComplete}
+                                        />
+                                    </h1>
+
+                                    {/* Glowing DS_66 Monogram Directly Below the Name */}
+                                    <motion.div
+                                        className="mt-5 sm:mt-7 flex items-center gap-4"
+                                        initial={{ opacity: 0, y: 12 }}
+                                        animate={{
+                                            opacity: nameTyped ? 1 : 0.35,
+                                            y: nameTyped ? 0 : 8,
+                                        }}
+                                        transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                                    >
+                                        <span className="h-[1px] w-10 sm:w-16 bg-gradient-to-r from-transparent to-cyan-300/70" />
+                                        <ShinyText
+                                            text="DS_66"
+                                            speed={2.8}
+                                            className="font-mono text-xl sm:text-3xl md:text-4xl font-black tracking-[0.42em] pl-[0.42em]"
+                                        />
+                                        <span className="h-[1px] w-10 sm:w-16 bg-gradient-to-l from-transparent to-purple-300/70" />
+                                    </motion.div>
+                                </div>
+
+                                <span className="absolute bottom-10 text-[10px] font-semibold uppercase tracking-[0.35em] text-white/30">
+                                    Click anywhere to enter
+                                </span>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>,
+                    document.body
+                )}
             <motion.div
-                className="max-w-[1200px] w-full p-12 rounded-[50px] border border-white/10 bg-white/5 backdrop-blur-[40px] relative z-10 mb-20"
-                style={{ boxShadow: `0 0 120px ${accent.replace('0.4', '0.08')}` }}
+                onMouseMove={handleStageMouseMove}
+                className="module-stage-card group/stage px-5 py-8 sm:px-10 sm:py-12 md:px-14 md:py-14 relative z-10"
+                style={{
+                    boxShadow: isProfilePage
+                        ? `0 28px 95px rgba(0,0,0,0.68), 0 0 130px ${theme.glow}, inset 0 1px 0 rgba(186, 230, 253, 0.2)`
+                        : `0 28px 90px rgba(0,0,0,0.62), 0 0 110px ${theme.glow}`,
+                }}
             >
+                {/* Atmospheric Holographic Stage Backdrop Layers (Who I Am — Page 04) */}
+                {isProfilePage && (
+                    <>
+                        {/* Subtle Animated Tech Constellation Grid */}
+                        <div className="profile-stage-grid pointer-events-none absolute inset-0 z-0 opacity-70" />
+
+                        {/* Interactive Cursor-Tracking Ambient Stage Spotlight */}
+                        <div className="profile-stage-spotlight pointer-events-none absolute inset-0 z-0 opacity-0 group-hover/stage:opacity-100" />
+
+                        {/* Drifting Dual Aurora Glows */}
+                        <div
+                            className="profile-aurora-blob pointer-events-none absolute -top-24 -left-20 w-80 h-80 sm:w-[420px] sm:h-[420px] rounded-full blur-[110px] z-0"
+                            style={{
+                                background:
+                                    'radial-gradient(circle, rgba(56,189,248,0.42) 0%, rgba(14,165,233,0.12) 55%, transparent 75%)',
+                            }}
+                        />
+                        <div
+                            className="profile-aurora-blob--alt pointer-events-none absolute -bottom-28 -right-16 w-80 h-80 sm:w-[440px] sm:h-[440px] rounded-full blur-[120px] z-0"
+                            style={{
+                                background:
+                                    'radial-gradient(circle, rgba(192,132,252,0.38) 0%, rgba(244,114,182,0.12) 55%, transparent 75%)',
+                            }}
+                        />
+
+                        {/* Ultra-Subtle Periodic Holographic Scan Beam */}
+                        <div className="profile-scan-beam pointer-events-none absolute inset-x-0 top-0 h-28 z-0" />
+
+                        {/* Crisp Luminous Top Edge Rim Highlight */}
+                        <div
+                            className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-2/3 h-[1px] z-10"
+                            style={{
+                                background:
+                                    'linear-gradient(90deg, transparent, rgba(112,214,255,0.75), rgba(192,132,252,0.6), transparent)',
+                            }}
+                        />
+                    </>
+                )}
+
+                {/* Atmospheric Holographic Stage Backdrop Layers (Selected Works — Page 05) */}
+                {isProjectsPage && (
+                    <>
+                        <div className="projects-stage-grid pointer-events-none absolute inset-0 z-0 opacity-75" />
+                        <div className="projects-stage-spotlight pointer-events-none absolute inset-0 z-0 opacity-0 group-hover/stage:opacity-100" />
+                        <div
+                            className="profile-aurora-blob pointer-events-none absolute -top-24 -left-20 w-80 h-80 sm:w-[420px] sm:h-[420px] rounded-full blur-[115px] z-0"
+                            style={{
+                                background:
+                                    'radial-gradient(circle, rgba(192,132,252,0.36) 0%, rgba(168,85,247,0.12) 55%, transparent 75%)',
+                            }}
+                        />
+                        <div
+                            className="profile-aurora-blob--alt pointer-events-none absolute -bottom-28 -right-16 w-80 h-80 sm:w-[440px] sm:h-[440px] rounded-full blur-[120px] z-0"
+                            style={{
+                                background:
+                                    'radial-gradient(circle, rgba(52,211,153,0.3) 0%, rgba(56,189,248,0.12) 55%, transparent 75%)',
+                            }}
+                        />
+                        <div
+                            className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-2/3 h-[1px] z-10"
+                            style={{
+                                background:
+                                    'linear-gradient(90deg, transparent, rgba(192,132,252,0.75), rgba(56,189,248,0.65), transparent)',
+                            }}
+                        />
+                    </>
+                )}
+
+                {/* Atmospheric Holographic Stage Backdrop Layers (Tech Stack — Page 06) */}
+                {isSkillsPage && (
+                    <>
+                        <div className="skills-stage-grid pointer-events-none absolute inset-0 z-0 opacity-75" />
+                        <div className="skills-stage-spotlight pointer-events-none absolute inset-0 z-0 opacity-0 group-hover/stage:opacity-100" />
+                        <div
+                            className="profile-aurora-blob pointer-events-none absolute -top-24 -left-20 w-80 h-80 sm:w-[420px] sm:h-[420px] rounded-full blur-[115px] z-0"
+                            style={{
+                                background:
+                                    'radial-gradient(circle, rgba(251,113,133,0.34) 0%, rgba(244,63,94,0.12) 55%, transparent 75%)',
+                            }}
+                        />
+                        <div
+                            className="profile-aurora-blob--alt pointer-events-none absolute -bottom-28 -right-16 w-80 h-80 sm:w-[440px] sm:h-[440px] rounded-full blur-[120px] z-0"
+                            style={{
+                                background:
+                                    'radial-gradient(circle, rgba(112,214,255,0.3) 0%, rgba(192,132,252,0.12) 55%, transparent 75%)',
+                            }}
+                        />
+                        <div
+                            className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-2/3 h-[1px] z-10"
+                            style={{
+                                background:
+                                    'linear-gradient(90deg, transparent, rgba(251,113,133,0.75), rgba(112,214,255,0.65), transparent)',
+                            }}
+                        />
+                    </>
+                )}
+
+                {/* Atmospheric Holographic Stage Backdrop Layers (The Journey — Page 07) */}
+                {isExperiencePage && (
+                    <>
+                        <div className="journey-stage-grid pointer-events-none absolute inset-0 z-0 opacity-75" />
+                        <div className="journey-stage-spotlight pointer-events-none absolute inset-0 z-0 opacity-0 group-hover/stage:opacity-100" />
+                        <div
+                            className="profile-aurora-blob pointer-events-none absolute -top-24 -left-20 w-80 h-80 sm:w-[420px] sm:h-[420px] rounded-full blur-[115px] z-0"
+                            style={{
+                                background:
+                                    'radial-gradient(circle, rgba(52,211,153,0.36) 0%, rgba(16,185,129,0.12) 55%, transparent 75%)',
+                            }}
+                        />
+                        <div
+                            className="profile-aurora-blob--alt pointer-events-none absolute -bottom-28 -right-16 w-80 h-80 sm:w-[440px] sm:h-[440px] rounded-full blur-[120px] z-0"
+                            style={{
+                                background:
+                                    'radial-gradient(circle, rgba(56,189,248,0.32) 0%, rgba(192,132,252,0.12) 55%, transparent 75%)',
+                            }}
+                        />
+                        <div
+                            className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-2/3 h-[1px] z-10"
+                            style={{
+                                background:
+                                    'linear-gradient(90deg, transparent, rgba(52,211,153,0.75), rgba(56,189,248,0.65), transparent)',
+                            }}
+                        />
+                    </>
+                )}
+
+                {/* Atmospheric Holographic Stage Backdrop Layers (Synchronize — Page 08) */}
+                {isContactPage && (
+                    <>
+                        <div className="contact-stage-grid pointer-events-none absolute inset-0 z-0 opacity-75" />
+                        <div className="contact-stage-spotlight pointer-events-none absolute inset-0 z-0 opacity-0 group-hover/stage:opacity-100" />
+                        <div
+                            className="profile-aurora-blob pointer-events-none absolute -top-24 -left-20 w-80 h-80 sm:w-[420px] sm:h-[420px] rounded-full blur-[115px] z-0"
+                            style={{
+                                background:
+                                    'radial-gradient(circle, rgba(251,191,36,0.34) 0%, rgba(245,158,11,0.12) 55%, transparent 75%)',
+                            }}
+                        />
+                        <div
+                            className="profile-aurora-blob--alt pointer-events-none absolute -bottom-28 -right-16 w-80 h-80 sm:w-[440px] sm:h-[440px] rounded-full blur-[120px] z-0"
+                            style={{
+                                background:
+                                    'radial-gradient(circle, rgba(56,189,248,0.34) 0%, rgba(168,85,247,0.12) 55%, transparent 75%)',
+                            }}
+                        />
+                        <div
+                            className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-2/3 h-[1px] z-10"
+                            style={{
+                                background:
+                                    'linear-gradient(90deg, transparent, rgba(251,191,36,0.75), rgba(56,189,248,0.7), transparent)',
+                            }}
+                        />
+                    </>
+                )}
+
+                {/* Atmospheric Holographic Stage Backdrop Layers (Achievements — Page 09) */}
+                {isAchievementsPage && (
+                    <>
+                        <div className="achievements-stage-grid pointer-events-none absolute inset-0 z-0 opacity-75" />
+                        <div className="achievements-stage-spotlight pointer-events-none absolute inset-0 z-0 opacity-0 group-hover/stage:opacity-100" />
+                        <div
+                            className="profile-aurora-blob pointer-events-none absolute -top-24 -left-20 w-80 h-80 sm:w-[420px] sm:h-[420px] rounded-full blur-[115px] z-0"
+                            style={{
+                                background:
+                                    'radial-gradient(circle, rgba(96,165,250,0.36) 0%, rgba(59,130,246,0.12) 55%, transparent 75%)',
+                            }}
+                        />
+                        <div
+                            className="profile-aurora-blob--alt pointer-events-none absolute -bottom-28 -right-16 w-80 h-80 sm:w-[440px] sm:h-[440px] rounded-full blur-[120px] z-0"
+                            style={{
+                                background:
+                                    'radial-gradient(circle, rgba(251,191,36,0.28) 0%, rgba(56,189,248,0.12) 55%, transparent 75%)',
+                            }}
+                        />
+                        <div
+                            className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-2/3 h-[1px] z-10"
+                            style={{
+                                background:
+                                    'linear-gradient(90deg, transparent, rgba(96,165,250,0.75), rgba(251,191,36,0.65), transparent)',
+                            }}
+                        />
+                    </>
+                )}
+
+                {/* Luminous Top Accent Bar */}
                 <div
-                    className="w-24 h-1.5 absolute top-10 left-1/2 -translate-x-1/2 rounded-full overflow-hidden"
-                    style={{ background: 'rgba(255,255,255,0.05)' }}
+                    className={`relative z-10 w-24 sm:w-32 h-1.5 mx-auto mb-6 sm:mb-8 rounded-full overflow-hidden ${
+                        hasAtmosphericStage ? 'profile-top-beam' : ''
+                    }`}
+                    style={{
+                        background: 'rgba(255,255,255,0.06)',
+                        boxShadow: hasAtmosphericStage
+                            ? `0 0 20px ${theme.color}80`
+                            : undefined,
+                    }}
                 >
-                    <motion.div className="h-full bg-white/40" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1, ease: "easeOut" }} style={{ originX: 0, background: accent }} />
+                    <motion.div
+                        className="h-full rounded-full"
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: 1 }}
+                        transition={{ duration: 0.85, ease: 'easeOut' }}
+                        style={{
+                            originX: 0.5,
+                            background: isProfilePage
+                                ? 'linear-gradient(90deg, #38bdf8, #a5f3fc, #c084fc)'
+                                : isProjectsPage
+                                  ? 'linear-gradient(90deg, #c084fc, #38bdf8, #34d399)'
+                                  : isSkillsPage
+                                    ? 'linear-gradient(90deg, #fb7185, #c084fc, #70d6ff)'
+                                    : isExperiencePage
+                                      ? 'linear-gradient(90deg, #34d399, #38bdf8, #c084fc)'
+                                      : isContactPage
+                                        ? 'linear-gradient(90deg, #fbbf24, #fde68a, #38bdf8)'
+                                        : isAchievementsPage
+                                          ? 'linear-gradient(90deg, #fbbf24, #60a5fa, #38bdf8)'
+                                          : theme.color,
+                        }}
+                    />
                 </div>
 
-                <div className="text-center pt-10 mb-10">
-                    <motion.h2 className="text-white/20 tracking-[8px] uppercase font-black text-xs mb-4" initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
-                        {tile.badge}
-                    </motion.h2>
-                    <motion.h1 className="text-6xl md:text-8xl font-black mb-6 tracking-tighter" initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1 }} style={{ textShadow: `0 0 40px ${accent.replace('0.4', '0.2')}` }}>
+                {/* Subtle Holographic Corner Accents */}
+                <span className="reveal-corner reveal-corner--tl" style={{ color: theme.color }} />
+                <span className="reveal-corner reveal-corner--tr" style={{ color: theme.color }} />
+                <span className="reveal-corner reveal-corner--bl" style={{ color: theme.color }} />
+                <span className="reveal-corner reveal-corner--br" style={{ color: theme.color }} />
+
+                {/* Centered Module Header */}
+                <div className="relative z-10 text-center max-w-3xl mx-auto">
+                    <motion.div
+                        initial={{ y: 12, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        whileHover={isProfilePage ? { scale: 1.04 } : undefined}
+                        className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border mb-4 backdrop-blur-md"
+                        style={{
+                            background: theme.pillBg,
+                            borderColor: theme.border,
+                            color: theme.color,
+                            boxShadow: isProfilePage
+                                ? '0 0 24px rgba(112, 214, 255, 0.22)'
+                                : undefined,
+                        }}
+                    >
+                        <motion.span
+                            animate={isProfilePage ? { rotate: [0, 18, -14, 0] } : undefined}
+                            transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+                            className="inline-flex"
+                        >
+                            <Sparkles className="w-3.5 h-3.5" />
+                        </motion.span>
+                        <span className="text-[10px] font-black uppercase tracking-[0.26em]">
+                            Chapter {chapterNum} · {tile.badge}
+                        </span>
+                    </motion.div>
+
+                    <motion.h1
+                        className={`text-3xl sm:text-5xl md:text-6xl font-black mb-4 tracking-tight leading-[1.1] ${
+                            isProfilePage
+                                ? 'profile-prismatic-heading'
+                                : `bg-gradient-to-r ${theme.gradientText} bg-clip-text text-transparent`
+                        }`}
+                        style={
+                            isProfilePage
+                                ? { filter: 'drop-shadow(0 0 26px rgba(112, 214, 255, 0.34))' }
+                                : undefined
+                        }
+                        initial={{ y: 16, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        transition={{ delay: 0.08 }}
+                    >
                         {tile.title}
                     </motion.h1>
-                    <p className="text-white/40 max-w-2xl mx-auto text-lg leading-relaxed">{tile.desc}</p>
+
+                    <motion.p
+                        initial={{ y: 14, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        transition={{ delay: 0.14 }}
+                        className="text-white/65 max-w-2xl mx-auto text-sm sm:text-base md:text-lg leading-relaxed"
+                    >
+                        {tile.desc}
+                    </motion.p>
                 </div>
 
-                {renderContent()}
+                {/* Centered Module Body */}
+                <div className="relative z-10 w-full flex flex-col items-center">{renderContent()}</div>
             </motion.div>
 
-            {/* Global Particle Background Effect (Optional based on requirement 7) */}
+            {/* Ambient Stage Glows */}
             <div className="fixed inset-0 pointer-events-none z-0 opacity-20">
                 <div className="absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-cyan-500/20 to-transparent blur-3xl" />
                 <div className="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-purple-500/20 to-transparent blur-3xl" />
             </div>
 
-            {/* Background Glow */}
-            <div className="fixed -bottom-[30%] -right-[15%] w-[800px] h-[800px] rounded-full blur-[180px] opacity-10 pointer-events-none" style={{ background: accent }} />
-            <div className="fixed -top-[20%] -left-[10%] w-[600px] h-[600px] rounded-full blur-[150px] opacity-5 pointer-events-none" style={{ background: accent }} />
+            <div
+                className="fixed -bottom-[30%] -right-[15%] w-[600px] sm:w-[800px] h-[600px] sm:h-[800px] rounded-full blur-[160px] opacity-10 pointer-events-none"
+                style={{ background: theme.accent }}
+            />
+            <div
+                className="fixed -top-[20%] -left-[10%] w-[450px] sm:w-[600px] h-[450px] sm:h-[600px] rounded-full blur-[140px] opacity-5 pointer-events-none"
+                style={{ background: theme.accent }}
+            />
         </motion.div>
     );
 }

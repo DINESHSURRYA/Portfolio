@@ -1,0 +1,137 @@
+/* ── CUSTOM MULTI-TYPE PRISMATIC DS CURSOR (NO CIRCLE, EXACT TIP HOTSPOT) ── */
+@media (pointer: fine) {
+    *,
+    *::before,
+    *::after {
+        cursor: none !important;
+    }
+}
+
+/* Hide custom cursor & trails completely on touch / mobile devices */
+@media (pointer: coarse) {
+    #ds-cursor,
+    .ds-trail,
+    .ds-nova-ring {
+        display: none !important;
+    }
+}
+
+#ds-cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 99999;
+    pointer-events: none;
+    transform-origin: 0 0;
+    will-change: transform, left, top;
+    transition: scale 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Hide all cursor icons by default; show only the active cursor type */
+#ds-cursor .cursor-icon {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    filter: drop-shadow(0 0 6px #00f2ff) drop-shadow(0 0 12px rgba(0, 242, 255, 0.55));
+}
+
+#ds-cursor[data-cursor-type="default"] .cursor-icon--default,
+#ds-cursor:not([data-cursor-type]) .cursor-icon--default {
+    display: block;
+    /* Arrow tip is at exact (0, 0) */
+    transform: translate(-1px, -1px);
+}
+
+#ds-cursor[data-cursor-type="pointer"] .cursor-icon--pointer {
+    display: block;
+    /* Index fingertip is aligned at exact (0, 0) */
+    transform: translate(-8px, -1px);
+    filter: drop-shadow(0 0 7px #00f2ff) drop-shadow(0 0 14px rgba(255, 0, 234, 0.55));
+}
+
+#ds-cursor[data-cursor-type="text"] .cursor-icon--text {
+    display: block;
+    /* I-beam center is aligned at exact (0, 0) */
+    transform: translate(-8px, -11px);
+}
+
+#ds-cursor[data-cursor-type="grab"] .cursor-icon--grab,
+#ds-cursor[data-cursor-type="grabbing"] .cursor-icon--grabbing {
+    display: block;
+    transform: translate(-10px, -10px);
+    filter: drop-shadow(0 0 7px #c084fc) drop-shadow(0 0 14px rgba(112, 214, 255, 0.6));
+}
+
+/* Signature glowing DS monogram neatly tucked below-right of the pointer */
+#ds-cursor .ds-text {
+    position: absolute;
+    top: 18px;
+    left: 16px;
+    font-family: 'Inter', 'Arial Black', sans-serif;
+    font-size: 11px;
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: -0.3px;
+    line-height: 1;
+    user-select: none;
+    animation: ds-pump 0.85s infinite cubic-bezier(0.68, -0.55, 0.27, 1.55);
+}
+
+@keyframes ds-pump {
+    0%, 100% {
+        transform: scale(1);
+        filter: hue-rotate(0deg) drop-shadow(0 0 6px #00f2ff);
+    }
+    50% {
+        transform: scale(1.12);
+        filter: hue-rotate(165deg) drop-shadow(0 0 12px #ff00ea);
+    }
+}
+
+.ds-trail {
+    position: fixed;
+    pointer-events: none;
+    font-family: 'Inter', 'Arial Black', sans-serif;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    z-index: 99998;
+    filter: blur(0.25px);
+    animation: trail-ultra 0.55s forwards cubic-bezier(0.1, 1, 0.1, 1);
+    will-change: transform, opacity;
+}
+
+@keyframes trail-ultra {
+    0% {
+        transform: translate(-50%, -50%) scale(1.1) rotate(0deg);
+        opacity: 0.95;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(0) rotate(45deg);
+        opacity: 0;
+    }
+}
+
+.ds-nova-ring {
+    position: fixed;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1.5px solid #00f2ff;
+    box-shadow: 0 0 14px rgba(0, 242, 255, 0.7), inset 0 0 8px rgba(255, 0, 234, 0.45);
+    pointer-events: none;
+    z-index: 99997;
+    transform: translate(-50%, -50%);
+    animation: ds-nova-expand 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes ds-nova-expand {
+    0% {
+        transform: translate(-50%, -50%) scale(0.4);
+        opacity: 0.95;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(3.8);
+        opacity: 0;
+    }
+}

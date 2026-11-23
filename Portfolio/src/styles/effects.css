@@ -1,0 +1,567 @@
+/* ── GHOST WATERMARK & REACT BITS TEXT EFFECTS ── */
+.ghost-watermark {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: clamp(7rem, 24vw, 24rem);
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    color: rgba(255, 255, 255, 0.035);
+    white-space: nowrap;
+    user-select: none;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.ghost-watermark.visible {
+    opacity: 1;
+}
+
+@keyframes shiny-text {
+    0% {
+        background-position: 100%;
+    }
+    100% {
+        background-position: -100%;
+    }
+}
+
+.animate-shiny-text {
+    animation: shiny-text 4s linear infinite;
+}
+
+/* ── DUAL ORB CENTER NEON DS_66 ── */
+.dual-orb-center-neon {
+    font-size: clamp(3.8rem, 8.2vw, 7.5rem);
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    color: #a5e5ff;
+    text-shadow:
+        0 0 22px rgba(165, 229, 255, 0.8),
+        0 0 48px rgba(112, 214, 255, 0.5),
+        0 0 85px rgba(168, 85, 247, 0.3);
+    line-height: 1;
+    white-space: nowrap;
+}
+
+/* ── WHO I AM (PAGE 04) HOLOGRAPHIC ANIMATIONS & DESIGN EFFECTS ── */
+@keyframes prismatic-flow {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+.animate-prismatic-text {
+    background-size: 240% 240%;
+    animation: prismatic-flow 6s ease-in-out infinite;
+}
+
+.profile-prismatic-heading {
+    background-image: linear-gradient(
+        110deg,
+        #ffffff 0%,
+        #cffafe 22%,
+        #7dd3fc 46%,
+        #e9d5ff 72%,
+        #fbcfe8 100%
+    );
+    background-size: 240% 240%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: prismatic-flow 6s ease-in-out infinite;
+}
+
+@keyframes name-gleam-sweep {
+    0% {
+        background-position: 180% 50%;
+    }
+    100% {
+        background-position: -80% 50%;
+    }
+}
+
+.profile-name-char {
+    display: inline-block;
+    background-image: linear-gradient(
+        115deg,
+        #f8fafc 0%,
+        #7dd3fc 26%,
+        #ffffff 45%,
+        #c084fc 68%,
+        #f472b6 86%,
+        #f8fafc 100%
+    );
+    background-size: 260% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: name-gleam-sweep 4.6s linear infinite;
+    will-change: transform, filter;
+}
+
+.profile-name-char--active {
+    background-image: linear-gradient(135deg, #ffffff 0%, #67e8f9 50%, #e879f9 100%);
+    filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.95))
+        drop-shadow(0 0 28px rgba(192, 132, 252, 0.7));
+}
+
+@keyframes name-underline-pulse {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(300%);
+    }
+}
+
+.profile-name-laser::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 35%;
+    background: linear-gradient(90deg, transparent, #ffffff, #7dd3fc, transparent);
+    animation: name-underline-pulse 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes conic-halo-spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.profile-conic-ring {
+    background: conic-gradient(
+        from 0deg,
+        #38bdf8 0deg,
+        #e0f2fe 55deg,
+        #c084fc 130deg,
+        #f472b6 210deg,
+        #22d3ee 290deg,
+        #38bdf8 360deg
+    );
+    animation: conic-halo-spin 5.5s linear infinite;
+}
+
+.profile-conic-ring:hover {
+    animation-duration: 2.2s;
+}
+
+@keyframes stage-grid-drift {
+    0% {
+        background-position: 0 0, 0 0;
+    }
+    100% {
+        background-position: 44px 44px, 44px 44px;
+    }
+}
+
+.profile-stage-grid {
+    background-image:
+        linear-gradient(to right, rgba(112, 214, 255, 0.065) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(112, 214, 255, 0.065) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse 75% 68% at 50% 42%, black 25%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 75% 68% at 50% 42%, black 25%, transparent 100%);
+    animation: stage-grid-drift 22s linear infinite;
+}
+
+@keyframes stage-laser-sweep {
+    0% {
+        transform: translateX(-120%);
+        opacity: 0;
+    }
+    15% {
+        opacity: 0.9;
+    }
+    85% {
+        opacity: 0.9;
+    }
+    100% {
+        transform: translateX(220%);
+        opacity: 0;
+    }
+}
+
+.profile-top-beam::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent);
+    animation: stage-laser-sweep 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes holographic-scan-y {
+    0% {
+        transform: translateY(-100%);
+        opacity: 0;
+    }
+    12% {
+        opacity: 0.45;
+    }
+    88% {
+        opacity: 0.45;
+    }
+    100% {
+        transform: translateY(1000%);
+        opacity: 0;
+    }
+}
+
+.profile-scan-beam {
+    background: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(112, 214, 255, 0.09) 50%,
+        rgba(192, 132, 252, 0.04) 80%,
+        transparent 100%
+    );
+    animation: holographic-scan-y 8.5s ease-in-out infinite;
+}
+
+@keyframes btn-sheen-glide {
+    0% {
+        transform: translateX(-160%) skewX(-24deg);
+    }
+    45%,
+    100% {
+        transform: translateX(280%) skewX(-24deg);
+    }
+}
+
+.btn-sheen-sweep {
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-sheen-sweep::after {
+    content: '';
+    position: absolute;
+    top: -10%;
+    left: 0;
+    width: 42%;
+    height: 120%;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.55) 50%,
+        transparent 100%
+    );
+    animation: btn-sheen-glide 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    pointer-events: none;
+}
+
+@keyframes aura-breathe {
+    0%,
+    100% {
+        transform: translate(0, 0) scale(1);
+        opacity: 0.22;
+    }
+    50% {
+        transform: translate(18px, -14px) scale(1.12);
+        opacity: 0.36;
+    }
+}
+
+.profile-aurora-blob {
+    animation: aura-breathe 9s ease-in-out infinite;
+}
+
+.profile-aurora-blob--alt {
+    animation: aura-breathe 11s ease-in-out infinite reverse;
+}
+
+/* Interactive cursor-tracked spotlight layer on the profile stage card */
+.profile-stage-spotlight {
+    background: radial-gradient(
+        560px circle at var(--stage-x, 50%) var(--stage-y, 35%),
+        rgba(112, 214, 255, 0.11),
+        rgba(192, 132, 252, 0.05) 38%,
+        transparent 68%
+    );
+    transition: opacity 0.4s ease;
+}
+
+/* Interactive 3D metric telemetry card spotlight */
+.profile-stat-card {
+    position: relative;
+    border-radius: 24px;
+    background: linear-gradient(
+        160deg,
+        rgba(14, 24, 58, 0.78) 0%,
+        rgba(7, 13, 34, 0.88) 100%
+    );
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow:
+        0 18px 42px rgba(0, 0, 0, 0.46),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+    will-change: transform;
+    transition:
+        border-color 0.35s ease,
+        box-shadow 0.35s ease;
+}
+
+.profile-stat-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+        260px circle at var(--stat-x, 50%) var(--stat-y, 50%),
+        var(--stat-spotlight, rgba(112, 214, 255, 0.22)),
+        transparent 68%
+    );
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.profile-stat-card:hover::before {
+    opacity: 1;
+}
+
+.profile-stat-card:hover {
+    border-color: var(--stat-border, rgba(112, 214, 255, 0.52));
+    box-shadow:
+        0 24px 56px rgba(0, 0, 0, 0.6),
+        0 0 40px var(--stat-glow, rgba(112, 214, 255, 0.22)),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* ── THE JOURNEY (PAGE 07 & FLIGHT MODE) REACT BITS EFFECTS ── */
+.journey-stage-grid {
+    background-image:
+        linear-gradient(to right, rgba(52, 211, 153, 0.065) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.055) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse 78% 72% at 50% 40%, black 22%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 78% 72% at 50% 40%, black 22%, transparent 100%);
+    animation: stage-grid-drift 24s linear infinite;
+}
+
+.journey-stage-spotlight {
+    background: radial-gradient(
+        580px circle at var(--stage-x, 50%) var(--stage-y, 35%),
+        rgba(52, 211, 153, 0.11),
+        rgba(56, 189, 248, 0.05) 40%,
+        transparent 70%
+    );
+    transition: opacity 0.4s ease;
+}
+
+.journey-spotlight-card {
+    background: linear-gradient(
+        160deg,
+        rgba(14, 24, 56, 0.78) 0%,
+        rgba(6, 12, 32, 0.9) 100%
+    );
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition:
+        border-color 0.35s ease,
+        box-shadow 0.4s ease,
+        background 0.4s ease;
+}
+
+.journey-spotlight-card--active {
+    background: linear-gradient(
+        155deg,
+        rgba(18, 32, 70, 0.86) 0%,
+        rgba(7, 15, 38, 0.92) 100%
+    );
+}
+
+.journey-dot-matrix {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.24) 1px, transparent 1px);
+    background-size: 18px 18px;
+    mask-image: radial-gradient(
+        280px circle at var(--spot-x, 22%) var(--spot-y, 20%),
+        black 0%,
+        transparent 78%
+    );
+    -webkit-mask-image: radial-gradient(
+        280px circle at var(--spot-x, 22%) var(--spot-y, 20%),
+        black 0%,
+        transparent 78%
+    );
+}
+
+@keyframes journey-glare-glide {
+    0% {
+        transform: translateX(-140%) skewX(-24deg);
+        opacity: 0;
+    }
+    20% {
+        opacity: 0.75;
+    }
+    55% {
+        opacity: 0.6;
+    }
+    100% {
+        transform: translateX(240%) skewX(-24deg);
+        opacity: 0;
+    }
+}
+
+.journey-glare-sweep::after {
+    content: '';
+    position: absolute;
+    top: -15%;
+    left: 0;
+    width: 38%;
+    height: 130%;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.16) 50%,
+        transparent 100%
+    );
+    transform: translateX(-140%) skewX(-24deg);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.journey-glare-sweep--play::after {
+    animation: journey-glare-glide 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes journey-card-scan {
+    0% {
+        transform: translateY(-100%);
+        opacity: 0;
+    }
+    18% {
+        opacity: 0.8;
+    }
+    82% {
+        opacity: 0.8;
+    }
+    100% {
+        transform: translateY(520%);
+        opacity: 0;
+    }
+}
+
+.journey-card-scanline {
+    animation: journey-card-scan 4.8s ease-in-out infinite;
+}
+
+/* ── SELECTED WORKS, TECH STACK & ACHIEVEMENTS HOLOGRAPHIC STAGE GRIDS ── */
+.projects-stage-grid {
+    background-image:
+        linear-gradient(to right, rgba(192, 132, 252, 0.065) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse 78% 72% at 50% 40%, black 22%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 78% 72% at 50% 40%, black 22%, transparent 100%);
+    animation: stage-grid-drift 24s linear infinite;
+}
+
+.projects-stage-spotlight {
+    background: radial-gradient(
+        580px circle at var(--stage-x, 50%) var(--stage-y, 35%),
+        rgba(192, 132, 252, 0.12),
+        rgba(52, 211, 153, 0.05) 42%,
+        transparent 70%
+    );
+    transition: opacity 0.4s ease;
+}
+
+.skills-stage-grid {
+    background-image:
+        linear-gradient(to right, rgba(251, 113, 133, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(192, 132, 252, 0.055) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse 78% 72% at 50% 40%, black 22%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 78% 72% at 50% 40%, black 22%, transparent 100%);
+    animation: stage-grid-drift 24s linear infinite;
+}
+
+.skills-stage-spotlight {
+    background: radial-gradient(
+        580px circle at var(--stage-x, 50%) var(--stage-y, 35%),
+        rgba(251, 113, 133, 0.11),
+        rgba(112, 214, 255, 0.05) 42%,
+        transparent 70%
+    );
+    transition: opacity 0.4s ease;
+}
+
+.achievements-stage-grid {
+    background-image:
+        linear-gradient(to right, rgba(96, 165, 250, 0.065) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(251, 191, 36, 0.05) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse 78% 72% at 50% 40%, black 22%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 78% 72% at 50% 40%, black 22%, transparent 100%);
+    animation: stage-grid-drift 24s linear infinite;
+}
+
+.achievements-stage-spotlight {
+    background: radial-gradient(
+        580px circle at var(--stage-x, 50%) var(--stage-y, 35%),
+        rgba(96, 165, 250, 0.12),
+        rgba(251, 191, 36, 0.05) 42%,
+        transparent 70%
+    );
+    transition: opacity 0.4s ease;
+}
+
+.contact-stage-grid {
+    background-image:
+        linear-gradient(to right, rgba(251, 191, 36, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.055) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse 78% 72% at 50% 40%, black 22%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 78% 72% at 50% 40%, black 22%, transparent 100%);
+    animation: stage-grid-drift 24s linear infinite;
+}
+
+.contact-stage-spotlight {
+    background: radial-gradient(
+        580px circle at var(--stage-x, 50%) var(--stage-y, 35%),
+        rgba(251, 191, 36, 0.11),
+        rgba(56, 189, 248, 0.06) 42%,
+        transparent 70%
+    );
+    transition: opacity 0.4s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-prismatic-text,
+    .profile-prismatic-heading,
+    .profile-name-char,
+    .profile-name-laser::after,
+    .profile-conic-ring,
+    .profile-stage-grid,
+    .profile-top-beam::after,
+    .profile-scan-beam,
+    .btn-sheen-sweep::after,
+    .profile-aurora-blob,
+    .profile-aurora-blob--alt,
+    .journey-stage-grid,
+    .projects-stage-grid,
+    .skills-stage-grid,
+    .achievements-stage-grid,
+    .contact-stage-grid,
+    .journey-glare-sweep--play::after,
+    .journey-card-scanline {
+        animation: none !important;
+    }
+}

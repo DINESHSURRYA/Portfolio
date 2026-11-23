@@ -32,13 +32,14 @@ const buttonVariants = cva(
 );
 
 export interface ButtonProps
-    extends Omit<HTMLMotionProps<"button">, "ref">,
-    VariantProps<typeof buttonVariants> {
+    extends Omit<HTMLMotionProps<'button'>, 'ref'>,
+        VariantProps<typeof buttonVariants> {
     asChild?: boolean;
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-    ({ className, variant, size, asChild = false, ...props }, ref) => {
+    ({ className, variant, size, asChild: _asChild = false, ...props }, ref) => {
+        void _asChild;
         return (
             <motion.button
                 whileTap={{ scale: 0.98 }}
@@ -51,4 +52,4 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 );
 Button.displayName = 'Button';
 
-export { Button, buttonVariants };
+export { Button };
